@@ -9,7 +9,7 @@
     --bg-surface: #ffffff;
     --bg-surface-alt: #fbf9fd;
     --bg-surface-hover: #f3eef9;
-    
+
     /* Black-Purple Accents */
     --bp-deepest: #150d22;
     --bp-dark: #221538;
@@ -412,8 +412,15 @@ body {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .hidden {
@@ -811,11 +818,25 @@ body {
     border-radius: 4px;
 }
 
-.stat-all { background: var(--bp-dark); }
-.stat-open { background: var(--status-open-text); }
-.stat-progress { background: var(--bp-primary); }
-.stat-resolved { background: var(--status-resolved-text); }
-.stat-closed { background: var(--status-closed-text); }
+.stat-all {
+    background: var(--bp-dark);
+}
+
+.stat-open {
+    background: var(--status-open-text);
+}
+
+.stat-progress {
+    background: var(--bp-primary);
+}
+
+.stat-resolved {
+    background: var(--status-resolved-text);
+}
+
+.stat-closed {
+    background: var(--status-closed-text);
+}
 
 /* Admin Tabs */
 .admin-tabs {
@@ -1061,8 +1082,15 @@ body {
 }
 
 @keyframes modalSlide {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .modal-header {
@@ -1186,8 +1214,15 @@ body {
 }
 
 @keyframes toastIn {
-    from { opacity: 0; transform: translateX(20px); }
-    to { opacity: 1; transform: translateX(0); }
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 /* ================= RESPONSIVE ================= */
@@ -1198,12 +1233,15 @@ body {
         top: 0;
         bottom: 0;
     }
+
     .app-sidebar.open {
         left: 0;
     }
+
     .sidebar-toggle-btn {
         display: block;
     }
+
     .grid-layout-user {
         grid-template-columns: 1fr;
     }
@@ -1213,16 +1251,20 @@ body {
     .auth-wrapper {
         grid-template-columns: 1fr;
     }
+
     .top-nav-container {
         padding: 0.75rem 1rem;
     }
+
     .main-body-container {
         padding: 1.25rem 1rem 2rem;
     }
+
     .admin-controls-card {
         flex-direction: column;
         align-items: stretch;
     }
+
     .search-item input {
         min-width: 100%;
     }
