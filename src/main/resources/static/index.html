@@ -14,7 +14,7 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <div class="app-layout">
-        <!-- ================= LEFT SIDEBAR DASHBOARD ================= -->
+        <!-- ================= ONLY VERTICAL DASHBOARD (LEFT SIDEBAR) ================= -->
         <aside id="appSidebar" class="app-sidebar hidden">
             <!-- Sidebar Brand Header -->
             <div class="sidebar-header">
@@ -70,17 +70,17 @@
                     </nav>
                 </div>
 
-                <!-- Quick Help / Information Section -->
+                <!-- System Info Box -->
                 <div class="sidebar-section">
-                    <span class="sidebar-section-title">System Status</span>
+                    <span class="sidebar-section-title">System Health</span>
                     <div class="sidebar-info-box">
                         <div class="status-indicator-dot"></div>
-                        <span class="status-indicator-text">Backend Online</span>
+                        <span class="status-indicator-text">Backend Active (8080)</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Sidebar User Profile Footer -->
+            <!-- ONLY ONE Single Profile & Sign Out Box (Bottom of Left Sidebar) -->
             <div class="sidebar-footer">
                 <div class="sidebar-user-card">
                     <div class="user-avatar-badge" id="sideUserAvatar">U</div>
@@ -103,7 +103,7 @@
 
         <!-- ================= MAIN CONTENT VIEWPORT ================= -->
         <div class="app-main-content">
-            <!-- Top App Bar for authenticated user or unauthenticated landing -->
+            <!-- Clean Top Bar (No duplicate sign-out or profile) -->
             <header class="top-nav-bar">
                 <div class="top-nav-container">
                     <div class="top-nav-left">
@@ -115,18 +115,8 @@
                             </svg>
                         </button>
                         <div class="top-nav-title">
-                            <span id="pageContextLabel">CivicPulse Grievance Desk</span>
+                            <h2 id="pageContextLabel">CivicPulse Grievance Desk</h2>
                         </div>
-                    </div>
-                    <div id="authHeaderSection" class="user-profile-header hidden">
-                        <div class="user-badge">
-                            <span id="navUserRoleBadge" class="badge-role">USER</span>
-                            <div class="user-meta">
-                                <span id="navUserName" class="user-name">Alex Johnson</span>
-                                <span id="navUserRoom" class="user-room">Block B - 304</span>
-                            </div>
-                        </div>
-                        <button id="logoutBtn" class="btn btn-outline-danger btn-sm">Sign Out</button>
                     </div>
                 </div>
             </header>
@@ -138,7 +128,7 @@
                         <div class="auth-hero">
                             <div class="hero-badge">Transparent • Responsive • Auditable</div>
                             <h2>College & Residential Apartment Grievance Portal</h2>
-                            <p>Report maintenance problems, water supply interruptions, electrical faults, and corridor repairs in real time. Track resolution timelines with direct staff updates.</p>
+                            <p>Report maintenance problems, water supply disruptions, electrical faults, and corridor repairs in real time. Track resolution timelines with direct staff updates.</p>
                             
                             <div class="demo-card">
                                 <h3>Quick Demo Sign-In</h3>
@@ -199,20 +189,16 @@
 
                 <!-- ================= RESIDENT / USER VIEW ================= -->
                 <section id="userDashboardView" class="view-panel hidden">
-                    <div class="dashboard-header">
-                        <div>
-                            <h2>Resident Helpdesk</h2>
-                            <p class="subtitle">Submit maintenance requests and monitor repair stages in real time.</p>
-                        </div>
-                    </div>
-
-                    <div class="grid-layout-user">
-                        <!-- Submit Complaint Card -->
-                        <div id="sectionSubmitComplaint" class="card card-form">
-                            <div class="card-title-bar">
-                                <h3>Lodge New Complaint</h3>
-                                <span class="badge badge-info">Step 1 of 1</span>
+                    <!-- Submit Complaint Panel -->
+                    <div id="sectionSubmitComplaint" class="resident-subview">
+                        <div class="dashboard-header">
+                            <div>
+                                <h2>Lodge New Maintenance Request</h2>
+                                <p class="subtitle">Submit an issue report directly to hostel and estate managers.</p>
                             </div>
+                        </div>
+
+                        <div class="card card-form card-form-wide">
                             <form id="newComplaintForm">
                                 <div class="form-group">
                                     <label for="complaintTitle">Issue Title</label>
@@ -243,18 +229,27 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="complaintDescription">Detailed Description</label>
-                                    <textarea id="complaintDescription" rows="4" required placeholder="Describe where and when the issue occurred, symptoms, and urgency..." minlength="10"></textarea>
+                                    <textarea id="complaintDescription" rows="5" required placeholder="Describe where and when the issue occurred, symptoms, and urgency..." minlength="10"></textarea>
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-block" id="submitComplaintBtn">
-                                    Submit Complaint
+                                <button type="submit" class="btn btn-primary" id="submitComplaintBtn">
+                                    Submit Complaint Request
                                 </button>
                             </form>
                         </div>
+                    </div>
 
-                        <!-- Complaint History Card -->
-                        <div id="sectionComplaintHistory" class="card card-list">
+                    <!-- Complaint History Panel -->
+                    <div id="sectionComplaintHistory" class="resident-subview hidden">
+                        <div class="dashboard-header">
+                            <div>
+                                <h2>My Reported Complaints</h2>
+                                <p class="subtitle">Track repair stages, dispatched technicians, and live remarks.</p>
+                            </div>
+                        </div>
+
+                        <div class="card card-list">
                             <div class="card-title-bar">
-                                <h3>My Reported Complaints</h3>
+                                <h3>Grievance History</h3>
                                 <div class="filter-group">
                                     <select id="userStatusFilter" class="select-filter">
                                         <option value="ALL">All Statuses</option>
@@ -280,13 +275,13 @@
                 <section id="adminDashboardView" class="view-panel hidden">
                     <div class="dashboard-header">
                         <div>
-                            <h2>Campus & Estate Administration</h2>
-                            <p class="subtitle">Triage resident grievances, assign priorities, and log resolution remarks.</p>
+                            <h2 id="adminHeaderTitle">Estate Administration Overview</h2>
+                            <p id="adminHeaderSubtitle" class="subtitle">Triage resident grievances, assign priorities, and log resolution remarks.</p>
                         </div>
                     </div>
 
-                    <!-- Stats Bar -->
-                    <div class="stats-grid">
+                    <!-- Stats Bar (Visible on Overview) -->
+                    <div id="adminStatsBar" class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-meta">
                                 <span class="stat-label">Total Logged</span>
@@ -324,25 +319,13 @@
                         </div>
                     </div>
 
-                    <!-- Admin Sub-Navigation Tabs: Active vs Closed History -->
-                    <div class="admin-tabs">
-                        <button id="adminTabActive" class="tab-btn active" type="button">
-                            <span>⚡ Active Grievances</span>
-                            <span id="activeCountBadge" class="count-pill">0</span>
-                        </button>
-                        <button id="adminTabHistory" class="tab-btn" type="button">
-                            <span>📁 Closed Cases History</span>
-                            <span id="closedCountBadge" class="count-pill">0</span>
-                        </button>
-                    </div>
-
-                    <!-- Filter & Action Bar -->
+                    <!-- Filter & Search Bar -->
                     <div class="admin-controls-card">
                         <div class="controls-left">
                             <div class="filter-item">
                                 <label for="adminStatusFilter">Status</label>
                                 <select id="adminStatusFilter">
-                                    <option value="">All Active Statuses</option>
+                                    <option value="">All Statuses</option>
                                     <option value="OPEN">Open</option>
                                     <option value="IN_PROGRESS">In Progress</option>
                                     <option value="RESOLVED">Resolved</option>

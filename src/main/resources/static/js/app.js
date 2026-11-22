@@ -9,7 +9,7 @@ let currentUser = null;
 let allAdminComplaints = [];
 let currentAdminTab = 'ACTIVE'; // 'ACTIVE' or 'CLOSED'
 
-// DOM Element references - Sidebar & Navigation
+// DOM Element references - Sidebar & Single Unified Profile
 const appSidebar = document.getElementById('appSidebar');
 const residentNavSection = document.getElementById('residentNavSection');
 const adminNavSection = document.getElementById('adminNavSection');
@@ -23,23 +23,26 @@ const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
 const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
 const pageContextLabel = document.getElementById('pageContextLabel');
 
-// Sidebar menu buttons
+// Sidebar menu buttons (The ONLY navigation controls)
 const resMenuSubmit = document.getElementById('resMenuSubmit');
 const resMenuHistory = document.getElementById('resMenuHistory');
 const adminMenuOverview = document.getElementById('adminMenuOverview');
 const adminMenuLive = document.getElementById('adminMenuLive');
 const adminMenuHistory = document.getElementById('adminMenuHistory');
 
-// Top bar and Auth Elements
-const authHeaderSection = document.getElementById('authHeaderSection');
-const navUserName = document.getElementById('navUserName');
-const navUserRoom = document.getElementById('navUserRoom');
-const navUserRoleBadge = document.getElementById('navUserRoleBadge');
-const logoutBtn = document.getElementById('logoutBtn');
+// Resident View Sub-panels
+const sectionSubmitComplaint = document.getElementById('sectionSubmitComplaint');
+const sectionComplaintHistory = document.getElementById('sectionComplaintHistory');
 
+// Views
 const authView = document.getElementById('authView');
 const userDashboardView = document.getElementById('userDashboardView');
 const adminDashboardView = document.getElementById('adminDashboardView');
+
+// Admin Header & Stats Bar
+const adminHeaderTitle = document.getElementById('adminHeaderTitle');
+const adminHeaderSubtitle = document.getElementById('adminHeaderSubtitle');
+const adminStatsBar = document.getElementById('adminStatsBar');
 
 // Auth Tabs and Forms
 const tabLogin = document.getElementById('tabLogin');
@@ -61,10 +64,6 @@ const statOpen = document.getElementById('statOpen');
 const statInProgress = document.getElementById('statInProgress');
 const statResolved = document.getElementById('statResolved');
 const statClosed = document.getElementById('statClosed');
-const adminTabActive = document.getElementById('adminTabActive');
-const adminTabHistory = document.getElementById('adminTabHistory');
-const activeCountBadge = document.getElementById('activeCountBadge');
-const closedCountBadge = document.getElementById('closedCountBadge');
 const adminStatusFilter = document.getElementById('adminStatusFilter');
 const adminCategoryFilter = document.getElementById('adminCategoryFilter');
 const adminSearchInput = document.getElementById('adminSearchInput');
@@ -115,10 +114,11 @@ function setupEventListeners() {
         showToast('Demo Resident credentials populated. Click Sign In.');
     });
 
-    // Form Submissions & Logouts
+    // Form Submissions
     loginForm.addEventListener('submit', handleLogin);
     registerForm.addEventListener('submit', handleRegister);
-    logoutBtn.addEventListener('click', handleLogout);
+
+    // Single Unified Logout Button (in Left Sidebar)
     if (sidebarLogoutBtn) sidebarLogoutBtn.addEventListener('click', handleLogout);
 
     // Sidebar Mobile Toggle
@@ -128,44 +128,57 @@ function setupEventListeners() {
         });
     }
 
-    // Sidebar Resident Menu navigation
+    // Sidebar Resident Menu Navigation (Switching Subviews)
     if (resMenuSubmit) {
         resMenuSubmit.addEventListener('click', () => {
             setActiveSidebarItem(resMenuSubmit);
-            const el = document.getElementById('sectionSubmitComplaint');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            sectionSubmitComplaint.classList.remove('hidden');
+            sectionComplaintHistory.classList.add('hidden');
+            if (pageContextLabel) pageContextLabel.textContent = 'Lodge New Maintenance Request';
         });
     }
     if (resMenuHistory) {
         resMenuHistory.addEventListener('click', () => {
             setActiveSidebarItem(resMenuHistory);
-            const el = document.getElementById('sectionComplaintHistory');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            sectionComplaintHistory.classList.remove('hidden');
+            sectionSubmitComplaint.classList.add('hidden');
+            if (pageContextLabel) pageContextLabel.textContent = 'Resident Grievance History';
+            loadUserComplaints();
         });
     }
 
-    // Sidebar Admin Menu navigation
+    // Sidebar Admin Menu Navigation (The ONLY place for switching Admin views)
     if (adminMenuOverview) {
         adminMenuOverview.addEventListener('click', () => {
             setActiveSidebarItem(adminMenuOverview);
-            switchAdminTab('ACTIVE');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            currentAdminTab = 'ACTIVE';
+            if (adminStatsBar) adminStatsBar.classList.remove('hidden');
+            if (adminHeaderTitle) adminHeaderTitle.textContent = 'Estate Administration Overview';
+            if (adminHeaderSubtitle) adminHeaderSubtitle.textContent = 'Triage resident grievances, assign priorities, and log resolution remarks.';
+            if (pageContextLabel) pageContextLabel.textContent = 'Overview & Metrics';
+            filterAdminTable();
         });
     }
     if (adminMenuLive) {
         adminMenuLive.addEventListener('click', () => {
             setActiveSidebarItem(adminMenuLive);
-            switchAdminTab('ACTIVE');
-            const el = document.querySelector('.card-table');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            currentAdminTab = 'ACTIVE';
+            if (adminStatsBar) adminStatsBar.classList.add('hidden');
+            if (adminHeaderTitle) adminHeaderTitle.textContent = 'Active Resident Grievances';
+            if (adminHeaderSubtitle) adminHeaderSubtitle.textContent = 'Live grievances currently requiring staff dispatch or active repair.';
+            if (pageContextLabel) pageContextLabel.textContent = 'Active Grievances';
+            filterAdminTable();
         });
     }
     if (adminMenuHistory) {
         adminMenuHistory.addEventListener('click', () => {
             setActiveSidebarItem(adminMenuHistory);
-            switchAdminTab('CLOSED');
-            const el = document.querySelector('.card-table');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            currentAdminTab = 'CLOSED';
+            if (adminStatsBar) adminStatsBar.classList.add('hidden');
+            if (adminHeaderTitle) adminHeaderTitle.textContent = 'Closed Cases History Archive';
+            if (adminHeaderSubtitle) adminHeaderSubtitle.textContent = 'Historical records of fully resolved and verified maintenance cases.';
+            if (pageContextLabel) pageContextLabel.textContent = 'Closed Cases History';
+            filterAdminTable();
         });
     }
 
@@ -179,10 +192,6 @@ function setupEventListeners() {
     adminCategoryFilter.addEventListener('change', filterAdminTable);
     adminSearchInput.addEventListener('input', filterAdminTable);
     adminRefreshBtn.addEventListener('click', loadAdminDashboardData);
-
-    // Admin Tabs: Active vs Closed History
-    if (adminTabActive) adminTabActive.addEventListener('click', () => switchAdminTab('ACTIVE'));
-    if (adminTabHistory) adminTabHistory.addEventListener('click', () => switchAdminTab('CLOSED'));
 
     // Modal Events
     closeModalBtn.addEventListener('click', hideTriageModal);
@@ -285,7 +294,6 @@ function handleLogout() {
     localStorage.removeItem('civicpulse_user');
 
     if (appSidebar) appSidebar.classList.add('hidden');
-    authHeaderSection.classList.add('hidden');
     userDashboardView.classList.add('hidden');
     adminDashboardView.classList.add('hidden');
     authView.classList.remove('hidden');
@@ -301,13 +309,8 @@ function renderAuthenticatedView() {
 
     authView.classList.add('hidden');
     if (appSidebar) appSidebar.classList.remove('hidden');
-    authHeaderSection.classList.remove('hidden');
 
-    // Update Topbar and Sidebar User Details
-    navUserName.textContent = currentUser.fullName;
-    navUserRoom.textContent = currentUser.roomOrFlatNumber;
-    navUserRoleBadge.textContent = currentUser.role;
-
+    // Update ONLY ONE Single User Profile & Badge (in Left Sidebar)
     if (sideUserName) sideUserName.textContent = currentUser.fullName;
     if (sideUserRoom) sideUserRoom.textContent = currentUser.roomOrFlatNumber;
     if (sideUserRole) sideUserRole.textContent = currentUser.role;
@@ -320,14 +323,19 @@ function renderAuthenticatedView() {
         adminDashboardView.classList.remove('hidden');
         if (adminNavSection) adminNavSection.classList.remove('hidden');
         if (residentNavSection) residentNavSection.classList.add('hidden');
-        if (pageContextLabel) pageContextLabel.textContent = 'Estate Administration & Grievances';
+        setActiveSidebarItem(adminMenuOverview);
+        if (pageContextLabel) pageContextLabel.textContent = 'Estate Administration Overview';
         loadAdminDashboardData();
     } else {
         adminDashboardView.classList.add('hidden');
         userDashboardView.classList.remove('hidden');
         if (residentNavSection) residentNavSection.classList.remove('hidden');
         if (adminNavSection) adminNavSection.classList.add('hidden');
-        if (pageContextLabel) pageContextLabel.textContent = 'Resident Helpdesk & Grievances';
+        // Default resident to Lodge Complaint subview
+        setActiveSidebarItem(resMenuSubmit);
+        sectionSubmitComplaint.classList.remove('hidden');
+        sectionComplaintHistory.classList.add('hidden');
+        if (pageContextLabel) pageContextLabel.textContent = 'Lodge New Maintenance Request';
         loadUserComplaints();
     }
 }
@@ -358,9 +366,15 @@ async function handleCreateComplaint(e) {
             throw new Error(data.message || 'Failed to submit complaint');
         }
 
-        showToast('Complaint submitted successfully!');
+        showToast('Complaint request submitted successfully!');
         newComplaintForm.reset();
         document.getElementById('complaintPriority').value = 'MEDIUM';
+
+        // Automatically switch to Complaint History view
+        setActiveSidebarItem(resMenuHistory);
+        sectionSubmitComplaint.classList.add('hidden');
+        sectionComplaintHistory.classList.remove('hidden');
+        if (pageContextLabel) pageContextLabel.textContent = 'Resident Grievance History';
         loadUserComplaints();
     } catch (err) {
         showToast(err.message, 'error');
@@ -421,23 +435,6 @@ function renderUserComplaintCards(complaints) {
 }
 
 // ================= ADMIN MODULE =================
-function switchAdminTab(tab) {
-    currentAdminTab = tab;
-    if (tab === 'ACTIVE') {
-        adminTabActive.classList.add('active');
-        adminTabHistory.classList.remove('active');
-        if (adminMenuLive) setActiveSidebarItem(adminMenuLive);
-        if (adminStatusFilter.value === 'CLOSED') {
-            adminStatusFilter.value = '';
-        }
-    } else {
-        adminTabHistory.classList.add('active');
-        adminTabActive.classList.remove('active');
-        if (adminMenuHistory) setActiveSidebarItem(adminMenuHistory);
-    }
-    filterAdminTable();
-}
-
 async function loadAdminDashboardData() {
     try {
         // Load stats
@@ -456,11 +453,9 @@ async function loadAdminDashboardData() {
         if (!res.ok) throw new Error('Failed to fetch complaints list');
         allAdminComplaints = await res.json();
 
-        // Update Tab & Sidebar Badges
+        // Update Left Sidebar Badges
         const activeCount = allAdminComplaints.filter(c => c.status !== 'CLOSED').length;
         const closedCount = allAdminComplaints.filter(c => c.status === 'CLOSED').length;
-        if (activeCountBadge) activeCountBadge.textContent = activeCount;
-        if (closedCountBadge) closedCountBadge.textContent = closedCount;
         if (sideActiveBadge) sideActiveBadge.textContent = activeCount;
         if (sideClosedBadge) sideClosedBadge.textContent = closedCount;
 
@@ -476,12 +471,12 @@ function filterAdminTable() {
     const query = adminSearchInput.value.toLowerCase().trim();
 
     let filtered = allAdminComplaints.filter(c => {
-        // Tab separation: ACTIVE shows OPEN/IN_PROGRESS/RESOLVED, CLOSED shows only CLOSED
+        // Tab separation controlled ONLY by the vertical sidebar:
         if (currentAdminTab === 'ACTIVE') {
             if (c.status === 'CLOSED') return false;
             if (statusVal && c.status !== statusVal) return false;
         } else {
-            // Closed History Cases Tab
+            // Closed Cases History
             if (c.status !== 'CLOSED') return false;
         }
 
