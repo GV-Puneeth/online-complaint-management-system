@@ -1,0 +1,161 @@
+# Online Complaint Management System (CivicPulse)
+
+A full-stack grievance and maintenance management platform designed for universities, colleges, student hostels, and gated residential apartment complexes. Built using **Java Spring Boot 3**, **Spring Data JPA**, **MySQL**, and a responsive modern frontend with **HTML5, CSS3, and JavaScript**.
+
+---
+
+## Color Palette & Theme
+- **Soft Earthy Green** (`#ebf3e8`): Clean, calming background
+- **Vibrant Pistachio** (`#7aab55`): Action items, buttons, interactive accents
+- **Deep Forest Green** (`#426b23`): Headers, navigation, typography branding
+- **Crisp White** (`#ffffff`): Card surfaces with distinct priority & status badges
+
+---
+
+## System Architecture & Features
+
+### 1. Authentication & Roles
+- **BCrypt Password Hashing**: Passwords stored securely using standard salt/hash rounds.
+- **Role-Based Workflows**:
+  - `USER`: Resident / student lodging complaints, tracking live status, and viewing staff notes.
+  - `ADMIN`: Hostel warden / estate maintenance manager triaging issues, setting urgency, assigning contractors, and marking resolution notes.
+- **Pre-configured Demo Accounts**:
+  - **Admin**: `admin@campus.edu` / `admin123`
+  - **Resident (Student)**: `alex@campus.edu` / `student123`
+  - **Resident 2**: `priya@campus.edu` / `resident123`
+
+### 2. Core Entities
+- **User**: `id`, `fullName`, `email` (unique), `passwordHash`, `role` (`USER`, `ADMIN`), `roomOrFlatNumber`, `createdAt`.
+- **Complaint**:
+  - `id`: Auto-generated unique tracking ID
+  - `title`: Summary of problem
+  - `description`: Detailed issue report
+  - `category`: `WATER_SUPPLY`, `ELECTRICITY`, `CLEANLINESS`, `INTERNET`, `HOSTEL_MAINTENANCE`, `OTHER`
+  - `priority`: `LOW`, `MEDIUM` (default), `HIGH`, `URGENT`
+  - `status`: `OPEN` (default), `IN_PROGRESS`, `RESOLVED`, `CLOSED`
+  - `adminRemarks`: Diagnostic updates and resolution remarks
+  - `user`: ManyToOne association linking resident and room details
+  - `createdAt`, `updatedAt`: Timestamps
+
+---
+
+## Repository Structure
+
+```
+.
+├── pom.xml                                    # Maven configuration & dependencies
+├── Dockerfile                                 # Multi-stage container build
+├── docker-compose.yml                         # Local full-stack stack (MySQL + App)
+├── README.md                                  # Setup and usage guide
+├── .gitignore                                 # Git ignore patterns
+└── src
+    ├── main
+    │   ├── java/com/complaint/system
+    │   │   ├── ComplaintManagementApplication.java  # Main entry point
+    │   │   ├── config
+    │   │   │   ├── SecurityConfig.java              # BCrypt & CORS security filter chain
+    │   │   │   └── DataInitializer.java            # Automatic seed data for demo accounts
+    │   │   ├── controller
+    │   │   │   ├── AuthController.java              # Registration & Login endpoints
+    │   │   │   └── ComplaintController.java         # Complaint CRUD, triage & resolve APIs
+    │   │   ├── dto
+    │   │   │   ├── AuthResponse.java
+    │   │   │   ├── CreateComplaintRequest.java
+    │   │   │   ├── DashboardStatsResponse.java
+    │   │   │   ├── LoginRequest.java
+    │   │   │   ├── RegisterRequest.java
+    │   │   │   ├── ResolveComplaintRequest.java
+    │   │   │   └── TriageComplaintRequest.java
+    │   │   ├── exception
+    │   │   │   ├── BadRequestException.java
+    │   │   │   ├── GlobalExceptionHandler.java      # Unified JSON error handler
+    │   │   │   └── ResourceNotFoundException.java
+    │   │   ├── model
+    │   │   │   ├── Complaint.java
+    │   │   │   ├── ComplaintCategory.java
+    │   │   │   ├── ComplaintPriority.java
+    │   │   │   ├── ComplaintStatus.java
+    │   │   │   ├── Role.java
+    │   │   │   └── User.java
+    │   │   ├── repository
+    │   │   │   ├── ComplaintRepository.java
+    │   │   │   └── UserRepository.java
+    │   │   └── service
+    │   │       ├── AuthService.java
+    │   │       └── ComplaintService.java
+    │   └── resources
+    │       ├── application.properties               # MySQL config with ENV fallbacks
+    │       ├── schema.sql                           # DDL schema definition
+    │       ├── data.sql                             # DML initial seed data
+    │       └── static                               # Web frontend served at root (/)
+    │           ├── index.html                       # Responsive Single Page Interface
+    │           ├── css/styles.css                   # Custom theme and styling
+    │           └── js/app.js                        # Dynamic UI & REST client logic
+    └── test
+        ├── java/com/complaint/system
+        │   └── ComplaintServiceTest.java            # JUnit 5 & Mockito test suite
+        └── resources
+            └── application.properties               # In-memory H2 config for CI builds
+```
+
+---
+
+## REST API Reference
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | Register a new resident account (`USER` role) | Public |
+| `POST` | `/api/auth/login` | Authenticate user/admin, verify BCrypt hash | Public |
+| `POST` | `/api/complaints` | Lodge a complaint (default: `OPEN`, `MEDIUM`) | Resident |
+| `GET` | `/api/complaints/user/{userId}` | Get personal complaint history | Resident |
+| `GET` | `/api/complaints/{id}` | Inspect details for a single complaint | Resident / Admin |
+| `GET` | `/api/complaints` | List all complaints (`?status=...&category=...`) | Admin |
+| `PATCH` | `/api/complaints/{id}/triage` | Update category, priority, status, or remarks | Admin |
+| `PATCH` | `/api/complaints/{id}/resolve` | Mark as `RESOLVED` with resolution notes | Admin |
+| `GET` | `/api/complaints/stats` | Aggregated metrics for admin stat cards | Admin |
+
+---
+
+## Running the Application
+
+### Option A: Local Development with Maven & MySQL
+
+1. **Start MySQL** (Ensure a local MySQL instance is running on port 3306 or configure environment variables):
+   ```bash
+   export DB_HOST=localhost
+   export DB_PORT=3306
+   export DB_NAME=complaint_db
+   export DB_USER=root
+   export DB_PASSWORD=your_password
+   ```
+
+2. **Run Tests**:
+   ```bash
+   mvn clean test
+   ```
+
+3. **Build the Executable JAR**:
+   ```bash
+   mvn clean test package
+   ```
+
+4. **Launch the Application**:
+   ```bash
+   java -jar target/complaint-management-system-1.0.0.jar
+   # or via Spring Boot plugin:
+   mvn spring-boot:run
+   ```
+
+5. **Access the Web Portal**:
+   Open [http://localhost:8080](http://localhost:8080) in your browser.
+
+---
+
+### Option B: Run via Docker Compose
+
+Run the entire full-stack system (MySQL container + Spring Boot app container) with a single command:
+```bash
+docker compose up --build
+```
+The application will boot on [http://localhost:8080](http://localhost:8080).
+

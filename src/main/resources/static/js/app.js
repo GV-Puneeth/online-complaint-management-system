@@ -1,0 +1,597 @@
+/**
+ * CivicPulse - Complaint Management System Frontend Logic
+ */
+
+const API_BASE = '/api';
+
+// Current active session state
+let currentUser = null;
+let allAdminComplaints = [];
+let currentAdminTab = 'ACTIVE'; // 'ACTIVE' or 'CLOSED'
+
+// DOM Element references
+const authHeaderSection = document.getElementById('authHeaderSection');
+const navUserName = document.getElementById('navUserName');
+const navUserRoom = document.getElementById('navUserRoom');
+const navUserRoleBadge = document.getElementById('navUserRoleBadge');
+const logoutBtn = document.getElementById('logoutBtn');
+
+const authView = document.getElementById('authView');
+const userDashboardView = document.getElementById('userDashboardView');
+const adminDashboardView = document.getElementById('adminDashboardView');
+
+// Auth Tabs and Forms
+const tabLogin = document.getElementById('tabLogin');
+const tabRegister = document.getElementById('tabRegister');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+const demoAdminBtn = document.getElementById('demoAdminBtn');
+const demoUserBtn = document.getElementById('demoUserBtn');
+
+// User Dashboard Elements
+const newComplaintForm = document.getElementById('newComplaintForm');
+const userComplaintList = document.getElementById('userComplaintList');
+const userStatusFilter = document.getElementById('userStatusFilter');
+const refreshUserComplaintsBtn = document.getElementById('refreshUserComplaintsBtn');
+
+// Admin Dashboard Elements
+const statTotal = document.getElementById('statTotal');
+const statOpen = document.getElementById('statOpen');
+const statInProgress = document.getElementById('statInProgress');
+const statResolved = document.getElementById('statResolved');
+const statClosed = document.getElementById('statClosed');
+const adminTabActive = document.getElementById('adminTabActive');
+const adminTabHistory = document.getElementById('adminTabHistory');
+const activeCountBadge = document.getElementById('activeCountBadge');
+const closedCountBadge = document.getElementById('closedCountBadge');
+const adminStatusFilter = document.getElementById('adminStatusFilter');
+const adminCategoryFilter = document.getElementById('adminCategoryFilter');
+const adminSearchInput = document.getElementById('adminSearchInput');
+const adminRefreshBtn = document.getElementById('adminRefreshBtn');
+const adminComplaintsTableBody = document.getElementById('adminComplaintsTableBody');
+
+// Modal Elements
+const triageModal = document.getElementById('triageModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const cancelModalBtn = document.getElementById('cancelModalBtn');
+const triageForm = document.getElementById('triageForm');
+const quickResolveBtn = document.getElementById('quickResolveBtn');
+const quickCloseBtn = document.getElementById('quickCloseBtn');
+const triageComplaintId = document.getElementById('triageComplaintId');
+const modalTitle = document.getElementById('modalTitle');
+const modalComplaintTitle = document.getElementById('modalComplaintTitle');
+const modalComplaintDesc = document.getElementById('modalComplaintDesc');
+const modalResidentTag = document.getElementById('modalResidentTag');
+const modalDateTag = document.getElementById('modalDateTag');
+const triageCategory = document.getElementById('triageCategory');
+const triagePriority = document.getElementById('triagePriority');
+const triageStatus = document.getElementById('triageStatus');
+const triageRemarks = document.getElementById('triageRemarks');
+
+// Initialize on DOM load
+document.addEventListener('DOMContentLoaded', () => {
+    setupEventListeners();
+    checkExistingSession();
+});
+
+function setupEventListeners() {
+    // Auth Tab switching
+    tabLogin.addEventListener('click', () => switchAuthTab('login'));
+    tabRegister.addEventListener('click', () => switchAuthTab('register'));
+
+    // Demo Account buttons
+    demoAdminBtn.addEventListener('click', () => {
+        document.getElementById('loginEmail').value = 'admin@campus.edu';
+        document.getElementById('loginPassword').value = 'admin123';
+        switchAuthTab('login');
+        showToast('Demo Admin credentials populated. Click Sign In.');
+    });
+
+    demoUserBtn.addEventListener('click', () => {
+        document.getElementById('loginEmail').value = 'alex@campus.edu';
+        document.getElementById('loginPassword').value = 'student123';
+        switchAuthTab('login');
+        showToast('Demo Resident credentials populated. Click Sign In.');
+    });
+
+    // Form Submissions
+    loginForm.addEventListener('submit', handleLogin);
+    registerForm.addEventListener('submit', handleRegister);
+    logoutBtn.addEventListener('click', handleLogout);
+
+    // Complaint Actions
+    newComplaintForm.addEventListener('submit', handleCreateComplaint);
+    userStatusFilter.addEventListener('change', loadUserComplaints);
+    refreshUserComplaintsBtn.addEventListener('click', loadUserComplaints);
+
+    // Admin Filters & Actions
+    adminStatusFilter.addEventListener('change', filterAdminTable);
+    adminCategoryFilter.addEventListener('change', filterAdminTable);
+    adminSearchInput.addEventListener('input', filterAdminTable);
+    adminRefreshBtn.addEventListener('click', loadAdminDashboardData);
+
+    // Admin Tabs: Active vs Closed History
+    if (adminTabActive) adminTabActive.addEventListener('click', () => switchAdminTab('ACTIVE'));
+    if (adminTabHistory) adminTabHistory.addEventListener('click', () => switchAdminTab('CLOSED'));
+
+    // Modal Events
+    closeModalBtn.addEventListener('click', hideTriageModal);
+    cancelModalBtn.addEventListener('click', hideTriageModal);
+    triageForm.addEventListener('submit', handleSaveTriage);
+    quickResolveBtn.addEventListener('click', handleQuickResolve);
+    if (quickCloseBtn) quickCloseBtn.addEventListener('click', handleQuickClose);
+}
+
+function switchAuthTab(tab) {
+    if (tab === 'login') {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+    } else {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+    }
+}
+
+// Session Check from localStorage
+function checkExistingSession() {
+    const stored = localStorage.getItem('civicpulse_user');
+    if (stored) {
+        try {
+            currentUser = JSON.parse(stored);
+            renderAuthenticatedView();
+        } catch (e) {
+            localStorage.removeItem('civicpulse_user');
+        }
+    }
+}
+
+async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.message || 'Login failed');
+        }
+
+        currentUser = data;
+        localStorage.setItem('civicpulse_user', JSON.stringify(data));
+        showToast(`Welcome back, ${data.fullName}!`);
+        renderAuthenticatedView();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function handleRegister(e) {
+    e.preventDefault();
+    const fullName = document.getElementById('regFullName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const roomOrFlatNumber = document.getElementById('regRoom').value.trim();
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName, email, password, roomOrFlatNumber })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.message || 'Registration failed');
+        }
+
+        currentUser = data;
+        localStorage.setItem('civicpulse_user', JSON.stringify(data));
+        showToast('Account registered successfully!');
+        renderAuthenticatedView();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem('civicpulse_user');
+    authHeaderSection.classList.add('hidden');
+    userDashboardView.classList.add('hidden');
+    adminDashboardView.classList.add('hidden');
+    authView.classList.remove('hidden');
+    loginForm.reset();
+    registerForm.reset();
+    showToast('Signed out cleanly.');
+}
+
+function renderAuthenticatedView() {
+    if (!currentUser) return;
+
+    authView.classList.add('hidden');
+    authHeaderSection.classList.remove('hidden');
+    navUserName.textContent = currentUser.fullName;
+    navUserRoom.textContent = currentUser.roomOrFlatNumber;
+    navUserRoleBadge.textContent = currentUser.role;
+
+    if (currentUser.role === 'ADMIN') {
+        userDashboardView.classList.add('hidden');
+        adminDashboardView.classList.remove('hidden');
+        loadAdminDashboardData();
+    } else {
+        adminDashboardView.classList.add('hidden');
+        userDashboardView.classList.remove('hidden');
+        loadUserComplaints();
+    }
+}
+
+// ================= USER MODULE =================
+async function handleCreateComplaint(e) {
+    e.preventDefault();
+    const title = document.getElementById('complaintTitle').value.trim();
+    const category = document.getElementById('complaintCategory').value;
+    const priority = document.getElementById('complaintPriority').value;
+    const description = document.getElementById('complaintDescription').value.trim();
+
+    try {
+        const res = await fetch(`${API_BASE}/complaints`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title,
+                description,
+                category,
+                priority,
+                userId: currentUser.id
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.message || 'Failed to submit complaint');
+        }
+
+        showToast('Complaint submitted successfully!');
+        newComplaintForm.reset();
+        document.getElementById('complaintPriority').value = 'MEDIUM';
+        loadUserComplaints();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function loadUserComplaints() {
+    if (!currentUser) return;
+    try {
+        const res = await fetch(`${API_BASE}/complaints/user/${currentUser.id}`);
+        const complaints = await res.json();
+
+        if (!res.ok) {
+            throw new Error('Failed to load complaints');
+        }
+
+        renderUserComplaintCards(complaints);
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function renderUserComplaintCards(complaints) {
+    const filter = userStatusFilter.value;
+    const filtered = filter === 'ALL' ? complaints : complaints.filter(c => c.status === filter);
+
+    if (filtered.length === 0) {
+        userComplaintList.innerHTML = `
+            <div style="text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                No complaints matching the selected filter.
+            </div>
+        `;
+        return;
+    }
+
+    userComplaintList.innerHTML = filtered.map(c => `
+        <div class="complaint-item-card">
+            <div class="complaint-item-header">
+                <h4>#${c.id} - ${escapeHtml(c.title)}</h4>
+                <div class="badges-row">
+                    <span class="badge badge-category">${formatCategory(c.category)}</span>
+                    <span class="badge badge-priority-${c.priority}">${c.priority}</span>
+                    <span class="badge badge-status-${c.status}">${formatStatus(c.status)}</span>
+                </div>
+            </div>
+            <p class="complaint-item-desc">${escapeHtml(c.description)}</p>
+            ${c.adminRemarks ? `
+                <div class="admin-remarks-box">
+                    <strong>Admin Note:</strong> ${escapeHtml(c.adminRemarks)}
+                </div>
+            ` : ''}
+            <div class="complaint-meta-footer">
+                <span>Logged on: ${formatDate(c.createdAt)}</span>
+                <span>Unit: ${escapeHtml(c.roomOrFlatNumber || currentUser.roomOrFlatNumber)}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ================= ADMIN MODULE =================
+function switchAdminTab(tab) {
+    currentAdminTab = tab;
+    if (tab === 'ACTIVE') {
+        adminTabActive.classList.add('active');
+        adminTabHistory.classList.remove('active');
+        // Reset status filter if it was set to CLOSED
+        if (adminStatusFilter.value === 'CLOSED') {
+            adminStatusFilter.value = '';
+        }
+    } else {
+        adminTabHistory.classList.add('active');
+        adminTabActive.classList.remove('active');
+    }
+    filterAdminTable();
+}
+
+async function loadAdminDashboardData() {
+    try {
+        // Load stats
+        const statsRes = await fetch(`${API_BASE}/complaints/stats`);
+        if (statsRes.ok) {
+            const stats = await statsRes.json();
+            statTotal.textContent = stats.total;
+            statOpen.textContent = stats.open;
+            statInProgress.textContent = stats.inProgress;
+            statResolved.textContent = stats.resolved;
+            if (statClosed) statClosed.textContent = stats.closed;
+        }
+
+        // Load all complaints
+        const res = await fetch(`${API_BASE}/complaints`);
+        if (!res.ok) throw new Error('Failed to fetch complaints list');
+        allAdminComplaints = await res.json();
+
+        // Update Tab Badges
+        const activeCount = allAdminComplaints.filter(c => c.status !== 'CLOSED').length;
+        const closedCount = allAdminComplaints.filter(c => c.status === 'CLOSED').length;
+        if (activeCountBadge) activeCountBadge.textContent = activeCount;
+        if (closedCountBadge) closedCountBadge.textContent = closedCount;
+
+        filterAdminTable();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function filterAdminTable() {
+    const statusVal = adminStatusFilter.value;
+    const catVal = adminCategoryFilter.value;
+    const query = adminSearchInput.value.toLowerCase().trim();
+
+    let filtered = allAdminComplaints.filter(c => {
+        // Tab separation: ACTIVE shows OPEN/IN_PROGRESS/RESOLVED, CLOSED shows only CLOSED
+        if (currentAdminTab === 'ACTIVE') {
+            if (c.status === 'CLOSED') return false;
+            if (statusVal && c.status !== statusVal) return false;
+        } else {
+            // Closed History Cases Tab
+            if (c.status !== 'CLOSED') return false;
+        }
+
+        if (catVal && c.category !== catVal) return false;
+
+        if (query) {
+            const matchTitle = (c.title || '').toLowerCase().includes(query);
+            const matchDesc = (c.description || '').toLowerCase().includes(query);
+            const matchUser = (c.userName || '').toLowerCase().includes(query);
+            const matchRoom = (c.roomOrFlatNumber || '').toLowerCase().includes(query);
+            const matchRemarks = (c.adminRemarks || '').toLowerCase().includes(query);
+            if (!matchTitle && !matchDesc && !matchUser && !matchRoom && !matchRemarks) return false;
+        }
+        return true;
+    });
+
+    renderAdminTable(filtered);
+}
+
+function renderAdminTable(list) {
+    if (list.length === 0) {
+        const emptyMsg = currentAdminTab === 'CLOSED'
+            ? 'No closed or finalized cases in history archive.'
+            : 'No active grievances match your current filter.';
+        adminComplaintsTableBody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.88rem;">
+                    ${emptyMsg}
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    adminComplaintsTableBody.innerHTML = list.map(c => `
+        <tr class="${c.status === 'CLOSED' ? 'history-closed-row' : ''}">
+            <td><strong>#${c.id}</strong></td>
+            <td>
+                <span class="table-title">${escapeHtml(c.title)}</span>
+                <span class="table-desc" title="${escapeHtml(c.description)}">${escapeHtml(c.description)}</span>
+                ${c.adminRemarks ? `
+                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? '#4a5568' : 'var(--forest-deep)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? '#edf2f7' : '#f0f7ec'}; padding: 2px 6px; border-radius: 4px;">
+                        <em>${escapeHtml(c.adminRemarks)}</em>
+                    </div>` : ''}
+            </td>
+            <td><span class="badge badge-category">${formatCategory(c.category)}</span></td>
+            <td><span class="badge badge-priority-${c.priority}">${c.priority}</span></td>
+            <td>
+                <span class="badge badge-status-${c.status}">
+                    ${c.status === 'CLOSED' ? 'ARCHIVED CLOSED' : formatStatus(c.status)}
+                </span>
+            </td>
+            <td>
+                <div><strong>${escapeHtml(c.userName || 'Resident')}</strong></div>
+                <div style="font-size: 0.73rem; color: var(--text-muted);">${escapeHtml(c.roomOrFlatNumber || 'N/A')}</div>
+            </td>
+            <td style="font-size: 0.75rem; color: var(--text-muted); white-space: nowrap;">
+                ${formatDate(c.createdAt)}
+            </td>
+            <td>
+                <button class="btn btn-secondary btn-sm" onclick="openTriageModal(${c.id})">
+                    ${c.status === 'CLOSED' ? 'View Details' : 'Triage'}
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// Modal handling
+window.openTriageModal = function(complaintId) {
+    const complaint = allAdminComplaints.find(c => c.id === complaintId);
+    if (!complaint) return;
+
+    triageComplaintId.value = complaint.id;
+    modalTitle.textContent = `Triage Complaint #${complaint.id}`;
+    modalComplaintTitle.textContent = complaint.title;
+    modalComplaintDesc.textContent = complaint.description;
+    modalResidentTag.textContent = `Resident: ${complaint.userName} (${complaint.roomOrFlatNumber})`;
+    modalDateTag.textContent = `Logged: ${formatDate(complaint.createdAt)}`;
+
+    triageCategory.value = complaint.category;
+    triagePriority.value = complaint.priority;
+    triageStatus.value = complaint.status;
+    triageRemarks.value = complaint.adminRemarks || '';
+
+    triageModal.classList.remove('hidden');
+};
+
+function hideTriageModal() {
+    triageModal.classList.add('hidden');
+}
+
+async function handleSaveTriage(e) {
+    e.preventDefault();
+    const id = triageComplaintId.value;
+    const category = triageCategory.value;
+    const priority = triagePriority.value;
+    const status = triageStatus.value;
+    const adminRemarks = triageRemarks.value.trim();
+
+    try {
+        const res = await fetch(`${API_BASE}/complaints/${id}/triage`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category, priority, status, adminRemarks })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Failed to update complaint');
+        }
+
+        showToast(`Complaint #${id} updated successfully.`);
+        hideTriageModal();
+        loadAdminDashboardData();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function handleQuickResolve() {
+    const id = triageComplaintId.value;
+    const notes = triageRemarks.value.trim() || 'Resolved and verified by estate maintenance.';
+
+    try {
+        const res = await fetch(`${API_BASE}/complaints/${id}/resolve`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ resolutionNotes: notes })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Failed to mark as resolved');
+        }
+
+        showToast(`Complaint #${id} marked as RESOLVED.`);
+        hideTriageModal();
+        loadAdminDashboardData();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function handleQuickClose() {
+    const id = triageComplaintId.value;
+    const notes = triageRemarks.value.trim() || 'Work verified and officially closed.';
+
+    try {
+        const res = await fetch(`${API_BASE}/complaints/${id}/close`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ resolutionNotes: notes })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Failed to close complaint');
+        }
+
+        showToast(`Complaint #${id} finalized and archived in Closed Cases History.`);
+        hideTriageModal();
+        loadAdminDashboardData();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+// Helpers
+function formatCategory(cat) {
+    if (!cat) return '';
+    return cat.replace(/_/g, ' ');
+}
+
+function formatStatus(status) {
+    if (!status) return '';
+    return status.replace(/_/g, ' ');
+}
+
+function formatDate(isoStr) {
+    if (!isoStr) return '';
+    try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch (e) {
+        return isoStr;
+    }
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3500);
+}
+
