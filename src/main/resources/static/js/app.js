@@ -9,7 +9,28 @@ let currentUser = null;
 let allAdminComplaints = [];
 let currentAdminTab = 'ACTIVE'; // 'ACTIVE' or 'CLOSED'
 
-// DOM Element references
+// DOM Element references - Sidebar & Navigation
+const appSidebar = document.getElementById('appSidebar');
+const residentNavSection = document.getElementById('residentNavSection');
+const adminNavSection = document.getElementById('adminNavSection');
+const sideUserName = document.getElementById('sideUserName');
+const sideUserRoom = document.getElementById('sideUserRoom');
+const sideUserRole = document.getElementById('sideUserRole');
+const sideUserAvatar = document.getElementById('sideUserAvatar');
+const sideActiveBadge = document.getElementById('sideActiveBadge');
+const sideClosedBadge = document.getElementById('sideClosedBadge');
+const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
+const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+const pageContextLabel = document.getElementById('pageContextLabel');
+
+// Sidebar menu buttons
+const resMenuSubmit = document.getElementById('resMenuSubmit');
+const resMenuHistory = document.getElementById('resMenuHistory');
+const adminMenuOverview = document.getElementById('adminMenuOverview');
+const adminMenuLive = document.getElementById('adminMenuLive');
+const adminMenuHistory = document.getElementById('adminMenuHistory');
+
+// Top bar and Auth Elements
 const authHeaderSection = document.getElementById('authHeaderSection');
 const navUserName = document.getElementById('navUserName');
 const navUserRoom = document.getElementById('navUserRoom');
@@ -94,10 +115,59 @@ function setupEventListeners() {
         showToast('Demo Resident credentials populated. Click Sign In.');
     });
 
-    // Form Submissions
+    // Form Submissions & Logouts
     loginForm.addEventListener('submit', handleLogin);
     registerForm.addEventListener('submit', handleRegister);
     logoutBtn.addEventListener('click', handleLogout);
+    if (sidebarLogoutBtn) sidebarLogoutBtn.addEventListener('click', handleLogout);
+
+    // Sidebar Mobile Toggle
+    if (sidebarToggleBtn) {
+        sidebarToggleBtn.addEventListener('click', () => {
+            appSidebar.classList.toggle('open');
+        });
+    }
+
+    // Sidebar Resident Menu navigation
+    if (resMenuSubmit) {
+        resMenuSubmit.addEventListener('click', () => {
+            setActiveSidebarItem(resMenuSubmit);
+            const el = document.getElementById('sectionSubmitComplaint');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+    if (resMenuHistory) {
+        resMenuHistory.addEventListener('click', () => {
+            setActiveSidebarItem(resMenuHistory);
+            const el = document.getElementById('sectionComplaintHistory');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+
+    // Sidebar Admin Menu navigation
+    if (adminMenuOverview) {
+        adminMenuOverview.addEventListener('click', () => {
+            setActiveSidebarItem(adminMenuOverview);
+            switchAdminTab('ACTIVE');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+    if (adminMenuLive) {
+        adminMenuLive.addEventListener('click', () => {
+            setActiveSidebarItem(adminMenuLive);
+            switchAdminTab('ACTIVE');
+            const el = document.querySelector('.card-table');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+    if (adminMenuHistory) {
+        adminMenuHistory.addEventListener('click', () => {
+            setActiveSidebarItem(adminMenuHistory);
+            switchAdminTab('CLOSED');
+            const el = document.querySelector('.card-table');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
 
     // Complaint Actions
     newComplaintForm.addEventListener('submit', handleCreateComplaint);
@@ -120,6 +190,13 @@ function setupEventListeners() {
     triageForm.addEventListener('submit', handleSaveTriage);
     quickResolveBtn.addEventListener('click', handleQuickResolve);
     if (quickCloseBtn) quickCloseBtn.addEventListener('click', handleQuickClose);
+}
+
+function setActiveSidebarItem(activeBtn) {
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    if (activeBtn) activeBtn.classList.add('active');
 }
 
 function switchAuthTab(tab) {
@@ -206,10 +283,14 @@ async function handleRegister(e) {
 function handleLogout() {
     currentUser = null;
     localStorage.removeItem('civicpulse_user');
+
+    if (appSidebar) appSidebar.classList.add('hidden');
     authHeaderSection.classList.add('hidden');
     userDashboardView.classList.add('hidden');
     adminDashboardView.classList.add('hidden');
     authView.classList.remove('hidden');
+
+    if (pageContextLabel) pageContextLabel.textContent = 'CivicPulse Grievance Desk';
     loginForm.reset();
     registerForm.reset();
     showToast('Signed out cleanly.');
@@ -219,18 +300,34 @@ function renderAuthenticatedView() {
     if (!currentUser) return;
 
     authView.classList.add('hidden');
+    if (appSidebar) appSidebar.classList.remove('hidden');
     authHeaderSection.classList.remove('hidden');
+
+    // Update Topbar and Sidebar User Details
     navUserName.textContent = currentUser.fullName;
     navUserRoom.textContent = currentUser.roomOrFlatNumber;
     navUserRoleBadge.textContent = currentUser.role;
 
+    if (sideUserName) sideUserName.textContent = currentUser.fullName;
+    if (sideUserRoom) sideUserRoom.textContent = currentUser.roomOrFlatNumber;
+    if (sideUserRole) sideUserRole.textContent = currentUser.role;
+    if (sideUserAvatar) {
+        sideUserAvatar.textContent = currentUser.fullName ? currentUser.fullName.charAt(0).toUpperCase() : 'U';
+    }
+
     if (currentUser.role === 'ADMIN') {
         userDashboardView.classList.add('hidden');
         adminDashboardView.classList.remove('hidden');
+        if (adminNavSection) adminNavSection.classList.remove('hidden');
+        if (residentNavSection) residentNavSection.classList.add('hidden');
+        if (pageContextLabel) pageContextLabel.textContent = 'Estate Administration & Grievances';
         loadAdminDashboardData();
     } else {
         adminDashboardView.classList.add('hidden');
         userDashboardView.classList.remove('hidden');
+        if (residentNavSection) residentNavSection.classList.remove('hidden');
+        if (adminNavSection) adminNavSection.classList.add('hidden');
+        if (pageContextLabel) pageContextLabel.textContent = 'Resident Helpdesk & Grievances';
         loadUserComplaints();
     }
 }
@@ -329,13 +426,14 @@ function switchAdminTab(tab) {
     if (tab === 'ACTIVE') {
         adminTabActive.classList.add('active');
         adminTabHistory.classList.remove('active');
-        // Reset status filter if it was set to CLOSED
+        if (adminMenuLive) setActiveSidebarItem(adminMenuLive);
         if (adminStatusFilter.value === 'CLOSED') {
             adminStatusFilter.value = '';
         }
     } else {
         adminTabHistory.classList.add('active');
         adminTabActive.classList.remove('active');
+        if (adminMenuHistory) setActiveSidebarItem(adminMenuHistory);
     }
     filterAdminTable();
 }
@@ -358,11 +456,13 @@ async function loadAdminDashboardData() {
         if (!res.ok) throw new Error('Failed to fetch complaints list');
         allAdminComplaints = await res.json();
 
-        // Update Tab Badges
+        // Update Tab & Sidebar Badges
         const activeCount = allAdminComplaints.filter(c => c.status !== 'CLOSED').length;
         const closedCount = allAdminComplaints.filter(c => c.status === 'CLOSED').length;
         if (activeCountBadge) activeCountBadge.textContent = activeCount;
         if (closedCountBadge) closedCountBadge.textContent = closedCount;
+        if (sideActiveBadge) sideActiveBadge.textContent = activeCount;
+        if (sideClosedBadge) sideClosedBadge.textContent = closedCount;
 
         filterAdminTable();
     } catch (err) {
@@ -423,7 +523,7 @@ function renderAdminTable(list) {
                 <span class="table-title">${escapeHtml(c.title)}</span>
                 <span class="table-desc" title="${escapeHtml(c.description)}">${escapeHtml(c.description)}</span>
                 ${c.adminRemarks ? `
-                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? '#4a5568' : 'var(--forest-deep)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? '#edf2f7' : '#f0f7ec'}; padding: 2px 6px; border-radius: 4px;">
+                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? 'var(--bp-medium)' : 'var(--bp-dark)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? '#f3eef9' : 'var(--bp-light)'}; padding: 2px 6px; border-radius: 4px;">
                         <em>${escapeHtml(c.adminRemarks)}</em>
                     </div>` : ''}
             </td>
@@ -594,4 +694,3 @@ function showToast(message, type = 'success') {
         toast.remove();
     }, 3500);
 }
-
