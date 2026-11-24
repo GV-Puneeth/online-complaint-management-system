@@ -378,16 +378,153 @@ body {
 }
 
 .top-nav-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     font-size: 1rem;
     font-weight: 800;
     color: var(--bp-dark);
     letter-spacing: -0.01em;
 }
 
+.top-nav-brand-prefix {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.brand-name-top {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--bp-primary);
+    letter-spacing: -0.01em;
+}
+
+.brand-sep {
+    color: #94a3b8;
+    font-weight: 400;
+    font-size: 0.9rem;
+}
+
 .top-nav-title h2 {
-    font-size: 1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--bp-dark);
+    margin: 0;
+}
+
+/* ================= ADMIN DASHBOARD BANNER & LOGO ================= */
+.admin-dashboard-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(245, 243, 255, 0.96), rgba(255, 255, 255, 0.98));
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    border-radius: var(--radius-md);
+    padding: 1.35rem 1.6rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 18px rgba(124, 58, 237, 0.06);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.admin-app-identity {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+}
+
+.admin-app-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #150d22, #2d184a);
+    border: 1.5px solid rgba(167, 139, 250, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(21, 13, 34, 0.25);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.admin-app-logo:hover {
+    transform: scale(1.05);
+}
+
+.admin-title-meta {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.app-subname-pill {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--bp-primary);
+    background: rgba(124, 58, 237, 0.12);
+    padding: 0.18rem 0.55rem;
+    border-radius: 4px;
+}
+
+.admin-authority-tag {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 0.18rem 0.55rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.admin-dashboard-banner h2 {
+    font-size: 1.35rem;
     font-weight: 800;
     color: var(--bp-dark);
+    margin: 0 0 0.25rem 0;
+    line-height: 1.2;
+}
+
+.admin-header-status {
+    display: flex;
+    align-items: center;
+}
+
+.system-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.1);
+}
+
+.status-beacon {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    animation: beaconPulse 2s infinite ease-in-out;
+}
+
+@keyframes beaconPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.6; }
 }
 
 .card-form-wide {

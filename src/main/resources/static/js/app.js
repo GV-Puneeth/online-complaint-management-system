@@ -1,5 +1,5 @@
 /**
- * CivicPulse - Complaint Management System Frontend Logic
+ * NexusResolve - Complaint Management System Frontend Logic
  */
 
 const API_BASE = '/api';
@@ -298,7 +298,7 @@ function handleLogout() {
     adminDashboardView.classList.add('hidden');
     authView.classList.remove('hidden');
 
-    if (pageContextLabel) pageContextLabel.textContent = 'CivicPulse Grievance Desk';
+    if (pageContextLabel) pageContextLabel.textContent = 'Facility & Grievance Desk';
     loginForm.reset();
     registerForm.reset();
     showToast('Signed out cleanly.');

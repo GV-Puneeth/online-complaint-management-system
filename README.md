@@ -1,4 +1,4 @@
-# Online Complaint Management System (CivicPulse)
+# Online Complaint Management System (NexusResolve)
 
 A full-stack grievance and maintenance management platform designed for universities, colleges, student hostels, and gated residential apartment complexes. Built using **Java Spring Boot 3**, **Spring Data JPA**, **MySQL**, and a responsive modern frontend with **HTML5, CSS3, and JavaScript**.
 
