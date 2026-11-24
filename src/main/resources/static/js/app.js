@@ -426,9 +426,31 @@ function renderUserComplaintCards(complaints) {
                     <strong>Admin Note:</strong> ${escapeHtml(c.adminRemarks)}
                 </div>
             ` : ''}
-            <div class="complaint-meta-footer">
-                <span>Logged on: ${formatDate(c.createdAt)}</span>
-                <span>Unit: ${escapeHtml(c.roomOrFlatNumber || currentUser.roomOrFlatNumber)}</span>
+            <div class="complaint-dates-timeline">
+                <div class="date-pill date-raised" title="Date of complaint registration">
+                    <span class="date-pill-icon">📅</span>
+                    <span class="date-pill-text"><strong>Raised:</strong> ${formatDate(c.createdAt)}</span>
+                </div>
+                <div class="date-pill date-updated" title="Last update timestamp">
+                    <span class="date-pill-icon">🔄</span>
+                    <span class="date-pill-text"><strong>Updated:</strong> ${formatDate(c.updatedAt)}</span>
+                </div>
+                ${c.resolvedAt ? `
+                    <div class="date-pill date-solved" title="Date problem was marked resolved">
+                        <span class="date-pill-icon">✅</span>
+                        <span class="date-pill-text"><strong>Solved:</strong> ${formatDate(c.resolvedAt)}</span>
+                    </div>
+                ` : ''}
+                ${c.closedAt ? `
+                    <div class="date-pill date-closed" title="Date complaint was archived/closed">
+                        <span class="date-pill-icon">🔒</span>
+                        <span class="date-pill-text"><strong>Closed:</strong> ${formatDate(c.closedAt)}</span>
+                    </div>
+                ` : ''}
+            </div>
+            <div class="complaint-meta-footer" style="margin-top: 0.65rem;">
+                <span>Unit / Room: <strong>${escapeHtml(c.roomOrFlatNumber || currentUser.roomOrFlatNumber)}</strong></span>
+                <span>Tracking ID: <strong>#${c.id}</strong></span>
             </div>
         </div>
     `).join('');
@@ -533,8 +555,21 @@ function renderAdminTable(list) {
                 <div><strong>${escapeHtml(c.userName || 'Resident')}</strong></div>
                 <div style="font-size: 0.73rem; color: var(--text-muted);">${escapeHtml(c.roomOrFlatNumber || 'N/A')}</div>
             </td>
-            <td style="font-size: 0.75rem; color: var(--text-muted); white-space: nowrap;">
-                ${formatDate(c.createdAt)}
+            <td class="table-timeline-cell">
+                <div class="timeline-micro-item" title="Registration Date">
+                    <span class="t-icon">📅</span> <strong>Raised:</strong> ${formatDate(c.createdAt)}
+                </div>
+                <div class="timeline-micro-item text-muted" title="Last Updated Date">
+                    <span class="t-icon">🔄</span> <strong>Updated:</strong> ${formatDate(c.updatedAt)}
+                </div>
+                ${c.resolvedAt ? `
+                    <div class="timeline-micro-item text-success" title="Date Problem Solved">
+                        <span class="t-icon">✅</span> <strong>Solved:</strong> ${formatDate(c.resolvedAt)}
+                    </div>` : ''}
+                ${c.closedAt ? `
+                    <div class="timeline-micro-item text-purple" title="Date Case Closed">
+                        <span class="t-icon">🔒</span> <strong>Closed:</strong> ${formatDate(c.closedAt)}
+                    </div>` : ''}
             </td>
             <td>
                 <button class="btn btn-secondary btn-sm" onclick="openTriageModal(${c.id})">
@@ -554,8 +589,21 @@ window.openTriageModal = function(complaintId) {
     modalTitle.textContent = `Triage Complaint #${complaint.id}`;
     modalComplaintTitle.textContent = complaint.title;
     modalComplaintDesc.textContent = complaint.description;
-    modalResidentTag.textContent = `Resident: ${complaint.userName} (${complaint.roomOrFlatNumber})`;
-    modalDateTag.textContent = `Logged: ${formatDate(complaint.createdAt)}`;
+
+    const resTag = document.getElementById('modalResidentTag');
+    if (resTag) resTag.textContent = `Resident: ${complaint.userName || 'N/A'} (Unit: ${complaint.roomOrFlatNumber || 'N/A'})`;
+
+    const raisedTag = document.getElementById('modalDateRaised');
+    if (raisedTag) raisedTag.textContent = formatDate(complaint.createdAt);
+
+    const updatedTag = document.getElementById('modalDateUpdated');
+    if (updatedTag) updatedTag.textContent = formatDate(complaint.updatedAt);
+
+    const solvedTag = document.getElementById('modalDateSolved');
+    if (solvedTag) solvedTag.textContent = complaint.resolvedAt ? formatDate(complaint.resolvedAt) : 'Pending resolution';
+
+    const closedTag = document.getElementById('modalDateClosed');
+    if (closedTag) closedTag.textContent = complaint.closedAt ? formatDate(complaint.closedAt) : 'Active case';
 
     triageCategory.value = complaint.category;
     triagePriority.value = complaint.priority;
@@ -657,19 +705,35 @@ function formatStatus(status) {
 }
 
 function formatDate(isoStr) {
-    if (!isoStr) return '';
+    if (!isoStr) return '—';
     try {
         const d = new Date(isoStr);
-        return d.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+        if (isNaN(d.getTime())) return isoStr;
+        const day = String(d.getDate()).padStart(2, '0');
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const month = months[d.getMonth()];
+        const year = d.getFullYear();
+        let hours = d.getHours();
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        const strHours = String(hours).padStart(2, '0');
+        return `${day} ${month} ${year}, ${strHours}:${minutes} ${ampm}`;
     } catch (e) {
         return isoStr;
     }
 }
+
+// Live date ticker for the complaint registration view
+function updateLiveFilingDate() {
+    const stampElem = document.getElementById('liveRegistrationDateStamp');
+    if (stampElem) {
+        stampElem.textContent = formatDate(new Date().toISOString());
+    }
+}
+setInterval(updateLiveFilingDate, 1000);
+document.addEventListener('DOMContentLoaded', updateLiveFilingDate);
+updateLiveFilingDate();
 
 function escapeHtml(str) {
     if (!str) return '';

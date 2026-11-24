@@ -210,6 +210,15 @@
                         </div>
 
                         <div class="card card-form card-form-wide">
+                            <div class="registration-stamp-banner">
+                                <div class="stamp-icon">📅</div>
+                                <div class="stamp-details">
+                                    <span class="stamp-label">Official Filing Date (Day Month Year):</span>
+                                    <span id="liveRegistrationDateStamp" class="stamp-value"></span>
+                                </div>
+                                <div class="stamp-badge">Auto-Recorded</div>
+                            </div>
+
                             <form id="newComplaintForm">
                                 <div class="form-group">
                                     <label for="complaintTitle">Issue Title</label>
@@ -417,7 +426,7 @@
                                         <th>Priority</th>
                                         <th>Status</th>
                                         <th>Resident & Unit</th>
-                                        <th>Logged On</th>
+                                        <th>Timeline (Day Month Year)</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -447,9 +456,30 @@
                 <div class="modal-complaint-summary">
                     <h4 id="modalComplaintTitle">Summary title</h4>
                     <p id="modalComplaintDesc" class="text-muted">Description preview...</p>
-                    <div class="summary-tags">
-                        <span id="modalResidentTag" class="summary-tag">Resident: Unit 304</span>
-                        <span id="modalDateTag" class="summary-tag">Logged: 2 hours ago</span>
+                    
+                    <div class="modal-date-audit-card">
+                        <div class="audit-resident-line">
+                            <span class="audit-icon">👤</span>
+                            <span id="modalResidentTag" class="audit-resident-text">Resident: Unit 304</span>
+                        </div>
+                        <div class="audit-dates-grid">
+                            <div class="audit-date-item">
+                                <span class="audit-lbl">📅 Date of Complaint:</span>
+                                <strong id="modalDateRaised" class="audit-val">—</strong>
+                            </div>
+                            <div class="audit-date-item">
+                                <span class="audit-lbl">🔄 Last Updated Date:</span>
+                                <strong id="modalDateUpdated" class="audit-val">—</strong>
+                            </div>
+                            <div class="audit-date-item">
+                                <span class="audit-lbl">✅ Problem Solved Date:</span>
+                                <strong id="modalDateSolved" class="audit-val text-success">—</strong>
+                            </div>
+                            <div class="audit-date-item">
+                                <span class="audit-lbl">🔒 Case Closed Date:</span>
+                                <strong id="modalDateClosed" class="audit-val text-purple">—</strong>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

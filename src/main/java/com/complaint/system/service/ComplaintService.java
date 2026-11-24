@@ -8,6 +8,7 @@ import com.complaint.system.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -88,6 +89,16 @@ public class ComplaintService {
         }
         if (request.getStatus() != null) {
             complaint.setStatus(request.getStatus());
+            if (request.getStatus() == ComplaintStatus.RESOLVED && complaint.getResolvedAt() == null) {
+                complaint.setResolvedAt(LocalDateTime.now());
+            } else if (request.getStatus() == ComplaintStatus.CLOSED) {
+                if (complaint.getResolvedAt() == null) {
+                    complaint.setResolvedAt(LocalDateTime.now());
+                }
+                if (complaint.getClosedAt() == null) {
+                    complaint.setClosedAt(LocalDateTime.now());
+                }
+            }
         }
         if (request.getAdminRemarks() != null && !request.getAdminRemarks().isBlank()) {
             complaint.setAdminRemarks(request.getAdminRemarks().trim());
@@ -103,6 +114,9 @@ public class ComplaintService {
                 .orElseThrow(() -> new ResourceNotFoundException("Complaint not found with id: " + id));
 
         complaint.setStatus(ComplaintStatus.RESOLVED);
+        if (complaint.getResolvedAt() == null) {
+            complaint.setResolvedAt(LocalDateTime.now());
+        }
 
         if (request != null && request.getResolutionNotes() != null && !request.getResolutionNotes().isBlank()) {
             String existing = complaint.getAdminRemarks() != null ? complaint.getAdminRemarks() + "\n" : "";
@@ -119,6 +133,12 @@ public class ComplaintService {
                 .orElseThrow(() -> new ResourceNotFoundException("Complaint not found with id: " + id));
 
         complaint.setStatus(ComplaintStatus.CLOSED);
+        if (complaint.getResolvedAt() == null) {
+            complaint.setResolvedAt(LocalDateTime.now());
+        }
+        if (complaint.getClosedAt() == null) {
+            complaint.setClosedAt(LocalDateTime.now());
+        }
 
         if (closingRemarks != null && !closingRemarks.isBlank()) {
             String existing = complaint.getAdminRemarks() != null ? complaint.getAdminRemarks() + "\n" : "";

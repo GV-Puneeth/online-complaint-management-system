@@ -22,6 +22,8 @@ public class ComplaintResponse {
     private String roomOrFlatNumber;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private LocalDateTime resolvedAt;
+    private LocalDateTime closedAt;
 
     public ComplaintResponse() {
     }
@@ -37,6 +39,8 @@ public class ComplaintResponse {
         dto.setAdminRemarks(c.getAdminRemarks());
         dto.setCreatedAt(c.getCreatedAt());
         dto.setUpdatedAt(c.getUpdatedAt());
+        dto.setResolvedAt(c.getResolvedAt());
+        dto.setClosedAt(c.getClosedAt());
 
         if (c.getUser() != null) {
             dto.setUserId(c.getUser().getId());
@@ -151,6 +155,22 @@ public class ComplaintResponse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
+    }
+
+    public LocalDateTime getClosedAt() {
+        return closedAt;
+    }
+
+    public void setClosedAt(LocalDateTime closedAt) {
+        this.closedAt = closedAt;
     }
 }
 

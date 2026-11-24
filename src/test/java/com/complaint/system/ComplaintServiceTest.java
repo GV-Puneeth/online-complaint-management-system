@@ -107,6 +107,7 @@ class ComplaintServiceTest {
         ComplaintResponse resolved = complaintService.resolveComplaint(200L, resolve);
 
         assertEquals(ComplaintStatus.RESOLVED, resolved.getStatus());
+        assertNotNull(resolved.getResolvedAt());
         assertTrue(resolved.getAdminRemarks().contains("Sub-panel breaker replaced"));
     }
 
@@ -118,6 +119,7 @@ class ComplaintServiceTest {
         ComplaintResponse closed = complaintService.closeComplaint(200L, "Inspected and confirmed fully functional");
 
         assertEquals(ComplaintStatus.CLOSED, closed.getStatus());
+        assertNotNull(closed.getClosedAt());
         assertTrue(closed.getAdminRemarks().contains("[Case Closed]"));
     }
 }
