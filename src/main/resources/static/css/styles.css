@@ -1210,8 +1210,11 @@ body {
 .modal-card {
     background: #ffffff;
     width: 100%;
-    max-width: 580px;
-    border-radius: var(--radius-lg);
+    max-width: 560px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg);
     overflow: hidden;
     border: 1px solid var(--bp-border);
@@ -1221,7 +1224,7 @@ body {
 @keyframes modalSlide {
     from {
         opacity: 0;
-        transform: translateY(12px) scale(0.98);
+        transform: translateY(10px) scale(0.99);
     }
 
     to {
@@ -1232,31 +1235,33 @@ body {
 
 .modal-header {
     background: #fbf9fd;
-    padding: 1.25rem 1.5rem;
+    padding: 0.85rem 1.25rem;
     border-bottom: 1px solid var(--bp-border);
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .modal-header h3 {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: var(--bp-dark);
 }
 
 .modal-subtitle {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     color: var(--text-muted);
 }
 
 .btn-close {
     background: none;
     border: none;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     line-height: 1;
     color: var(--text-muted);
     cursor: pointer;
+    padding: 0.1rem 0.3rem;
 }
 
 .btn-close:hover {
@@ -1264,36 +1269,62 @@ body {
 }
 
 .modal-body {
-    padding: 1.5rem;
+    padding: 1rem 1.25rem 1.15rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-body .form-group {
+    margin-bottom: 0.65rem;
+}
+
+.modal-body .form-group label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: var(--text-secondary);
+}
+
+.modal-body select,
+.modal-body textarea {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.82rem;
+    border-radius: 6px;
 }
 
 .modal-complaint-summary {
     background: var(--bg-surface-alt);
     border: 1px solid var(--bp-border);
     border-radius: var(--radius-sm);
-    padding: 0.85rem;
-    margin-bottom: 1.2rem;
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 0.75rem;
 }
 
 .modal-complaint-summary h4 {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--bp-dark);
+    margin-bottom: 0.15rem;
+}
+
+.modal-complaint-summary p {
+    font-size: 0.8rem;
+    line-height: 1.35;
     margin-bottom: 0.25rem;
 }
 
 .summary-tags {
     display: flex;
-    gap: 0.6rem;
-    margin-top: 0.5rem;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
 }
 
 .summary-tag {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--text-secondary);
     background: #ffffff;
     border: 1px solid var(--bp-border);
-    padding: 0.15rem 0.45rem;
+    padding: 0.15rem 0.4rem;
     border-radius: 4px;
 }
 
@@ -1301,20 +1332,29 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 1.5rem;
-    padding-top: 1rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
     border-top: 1px solid var(--bp-border);
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
 .action-buttons-left {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.4rem;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .action-buttons-right {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.5rem;
+}
+
+.action-buttons-left .btn,
+.action-buttons-right .btn {
+    padding: 0.38rem 0.7rem;
+    font-size: 0.78rem;
 }
 
 /* ================= TOAST NOTIFICATIONS ================= */
@@ -1541,27 +1581,27 @@ body {
 .modal-date-audit-card {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
-    margin-top: 0.75rem;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    margin-top: 0.45rem;
 }
 
 .audit-resident-line {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.82rem;
+    gap: 0.35rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: var(--bp-dark);
-    margin-bottom: 0.65rem;
-    padding-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
+    padding-bottom: 0.3rem;
     border-bottom: 1px solid #e2e8f0;
 }
 
 .audit-dates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.65rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.35rem 0.65rem;
 }
 
 .audit-date-item {
@@ -1570,7 +1610,7 @@ body {
 }
 
 .audit-lbl {
-    font-size: 0.68rem;
+    font-size: 0.64rem;
     color: var(--text-muted);
     font-weight: 600;
     text-transform: uppercase;
@@ -1578,7 +1618,7 @@ body {
 }
 
 .audit-val {
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     color: #1e293b;
     font-weight: 700;
     margin-top: 1px;
