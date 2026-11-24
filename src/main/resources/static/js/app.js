@@ -88,6 +88,19 @@ const triagePriority = document.getElementById('triagePriority');
 const triageStatus = document.getElementById('triageStatus');
 const triageRemarks = document.getElementById('triageRemarks');
 
+// Success & PDF Modal Elements
+const registrationSuccessModal = document.getElementById('registrationSuccessModal');
+const closeSuccessModalBtn = document.getElementById('closeSuccessModalBtn');
+const successTicketId = document.getElementById('successTicketId');
+const successTicketTitle = document.getElementById('successTicketTitle');
+const successTicketDate = document.getElementById('successTicketDate');
+const successDownloadPdfBtn = document.getElementById('successDownloadPdfBtn');
+const successViewHistoryBtn = document.getElementById('successViewHistoryBtn');
+
+let lastRegisteredComplaint = null;
+let currentModalComplaint = null;
+let userComplaintsCache = [];
+
 // Initialize on DOM load
 document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
@@ -199,6 +212,35 @@ function setupEventListeners() {
     triageForm.addEventListener('submit', handleSaveTriage);
     quickResolveBtn.addEventListener('click', handleQuickResolve);
     if (quickCloseBtn) quickCloseBtn.addEventListener('click', handleQuickClose);
+
+    // Registration Success & PDF Modal Events
+    if (closeSuccessModalBtn) {
+        closeSuccessModalBtn.addEventListener('click', () => {
+            registrationSuccessModal.classList.add('hidden');
+            switchToHistoryView();
+        });
+    }
+    if (successViewHistoryBtn) {
+        successViewHistoryBtn.addEventListener('click', () => {
+            registrationSuccessModal.classList.add('hidden');
+            switchToHistoryView();
+        });
+    }
+    if (successDownloadPdfBtn) {
+        successDownloadPdfBtn.addEventListener('click', () => {
+            if (lastRegisteredComplaint) {
+                downloadComplaintPdfObject(lastRegisteredComplaint);
+            }
+        });
+    }
+}
+
+function switchToHistoryView() {
+    setActiveSidebarItem(resMenuHistory);
+    sectionSubmitComplaint.classList.add('hidden');
+    sectionComplaintHistory.classList.remove('hidden');
+    if (pageContextLabel) pageContextLabel.textContent = 'Resident Grievance History';
+    loadUserComplaints();
 }
 
 function setActiveSidebarItem(activeBtn) {
@@ -366,16 +408,20 @@ async function handleCreateComplaint(e) {
             throw new Error(data.message || 'Failed to submit complaint');
         }
 
-        showToast('Complaint request submitted successfully!');
+        lastRegisteredComplaint = data;
         newComplaintForm.reset();
         document.getElementById('complaintPriority').value = 'MEDIUM';
 
-        // Automatically switch to Complaint History view
-        setActiveSidebarItem(resMenuHistory);
-        sectionSubmitComplaint.classList.add('hidden');
-        sectionComplaintHistory.classList.remove('hidden');
-        if (pageContextLabel) pageContextLabel.textContent = 'Resident Grievance History';
-        loadUserComplaints();
+        // Show official registration success modal with PDF download option
+        if (registrationSuccessModal) {
+            successTicketId.textContent = `#${data.id}`;
+            successTicketTitle.textContent = data.title;
+            successTicketDate.textContent = formatDate(data.createdAt);
+            registrationSuccessModal.classList.remove('hidden');
+        } else {
+            showToast('Complaint request submitted successfully!');
+            switchToHistoryView();
+        }
     } catch (err) {
         showToast(err.message, 'error');
     }
@@ -391,6 +437,7 @@ async function loadUserComplaints() {
             throw new Error('Failed to load complaints');
         }
 
+        userComplaintsCache = complaints;
         renderUserComplaintCards(complaints);
     } catch (err) {
         showToast(err.message, 'error');
@@ -448,9 +495,14 @@ function renderUserComplaintCards(complaints) {
                     </div>
                 ` : ''}
             </div>
-            <div class="complaint-meta-footer" style="margin-top: 0.65rem;">
-                <span>Unit / Room: <strong>${escapeHtml(c.roomOrFlatNumber || currentUser.roomOrFlatNumber)}</strong></span>
-                <span>Tracking ID: <strong>#${c.id}</strong></span>
+            <div class="complaint-meta-footer" style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                    <span>Unit / Room: <strong>${escapeHtml(c.roomOrFlatNumber || currentUser.roomOrFlatNumber)}</strong></span>
+                    <span style="margin-left: 0.75rem;">Tracking ID: <strong>#${c.id}</strong></span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="downloadComplaintPdf(${c.id})">
+                    📥 Download PDF
+                </button>
             </div>
         </div>
     `).join('');
@@ -556,20 +608,27 @@ function renderAdminTable(list) {
                 <div style="font-size: 0.73rem; color: var(--text-muted);">${escapeHtml(c.roomOrFlatNumber || 'N/A')}</div>
             </td>
             <td class="table-timeline-cell">
-                <div class="timeline-micro-item" title="Registration Date">
-                    <span class="t-icon">📅</span> <strong>Raised:</strong> ${formatDate(c.createdAt)}
+                <div class="timeline-cell-wrapper">
+                    <div class="timeline-items-list">
+                        <div class="timeline-micro-item" title="Registration Date">
+                            <span class="t-icon">📅</span> <strong>Raised:</strong> ${formatDate(c.createdAt)}
+                        </div>
+                        <div class="timeline-micro-item text-muted" title="Last Updated Date">
+                            <span class="t-icon">🔄</span> <strong>Updated:</strong> ${formatDate(c.updatedAt)}
+                        </div>
+                        ${c.resolvedAt ? `
+                            <div class="timeline-micro-item text-success" title="Date Problem Solved">
+                                <span class="t-icon">✅</span> <strong>Solved:</strong> ${formatDate(c.resolvedAt)}
+                            </div>` : ''}
+                        ${c.closedAt ? `
+                            <div class="timeline-micro-item text-purple" title="Date Case Closed">
+                                <span class="t-icon">🔒</span> <strong>Closed:</strong> ${formatDate(c.closedAt)}
+                            </div>` : ''}
+                    </div>
+                    <button type="button" class="btn-timeline-pdf" title="${c.status === 'RESOLVED' || c.status === 'CLOSED' ? 'Download Work Completion Certificate (PDF)' : 'Download Complaint Registration Slip (PDF)'}" onclick="downloadComplaintPdf(${c.id})">
+                        📥 PDF
+                    </button>
                 </div>
-                <div class="timeline-micro-item text-muted" title="Last Updated Date">
-                    <span class="t-icon">🔄</span> <strong>Updated:</strong> ${formatDate(c.updatedAt)}
-                </div>
-                ${c.resolvedAt ? `
-                    <div class="timeline-micro-item text-success" title="Date Problem Solved">
-                        <span class="t-icon">✅</span> <strong>Solved:</strong> ${formatDate(c.resolvedAt)}
-                    </div>` : ''}
-                ${c.closedAt ? `
-                    <div class="timeline-micro-item text-purple" title="Date Case Closed">
-                        <span class="t-icon">🔒</span> <strong>Closed:</strong> ${formatDate(c.closedAt)}
-                    </div>` : ''}
             </td>
             <td>
                 <button class="btn btn-secondary btn-sm" onclick="openTriageModal(${c.id})">
@@ -585,6 +644,7 @@ window.openTriageModal = function(complaintId) {
     const complaint = allAdminComplaints.find(c => c.id === complaintId);
     if (!complaint) return;
 
+    currentModalComplaint = complaint;
     triageComplaintId.value = complaint.id;
     modalTitle.textContent = `Triage Complaint #${complaint.id}`;
     modalComplaintTitle.textContent = complaint.title;
@@ -753,3 +813,235 @@ function showToast(message, type = 'success') {
         toast.remove();
     }, 3500);
 }
+
+// ================= PDF DOCUMENT GENERATION ENGINE =================
+function escapePdfText(text) {
+    if (!text) return '';
+    return String(text).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+
+function wrapPdfText(text, maxChars = 75) {
+    if (!text) return [];
+    const words = String(text).split(/\s+/);
+    const lines = [];
+    let current = [];
+    let currentLen = 0;
+    for (const w of words) {
+        const wordLen = w.length;
+        if (currentLen + wordLen + (current.length ? 1 : 0) <= maxChars) {
+            current.push(w);
+            currentLen += wordLen + (current.length > 1 ? 1 : 0);
+        } else {
+            if (current.length) lines.push(current.join(' '));
+            current = [w];
+            currentLen = wordLen;
+        }
+    }
+    if (current.length) lines.push(current.join(' '));
+    return lines;
+}
+
+function buildComplaintPdfBytes(c) {
+    const isCompleted = (c.status === 'RESOLVED' || c.status === 'CLOSED');
+    const docTitle = isCompleted ? 'WORK COMPLETION & RESOLUTION REPORT' : 'COMPLAINT REGISTRATION & ACKNOWLEDGEMENT SLIP';
+    const statusLabel = isCompleted ? 'WORK COMPLETED & OFFICIALLY VERIFIED' : 'COMPLAINT LOGGED & RECORDED';
+
+    const residentName = c.userName || (currentUser ? currentUser.fullName : 'Resident');
+    const roomUnit = c.roomOrFlatNumber || (currentUser ? currentUser.roomOrFlatNumber : 'N/A');
+    const email = c.userEmail || (currentUser ? currentUser.email : 'N/A');
+
+    const dateRaised = formatDate(c.createdAt);
+    const dateUpdated = formatDate(c.updatedAt);
+    const dateSolved = c.resolvedAt ? formatDate(c.resolvedAt) : 'Pending Resolution';
+    const dateClosed = c.closedAt ? formatDate(c.closedAt) : 'Active Maintenance Case';
+
+    const stream = [];
+    // Header Dark Purple Banner
+    stream.push('0.12 0.08 0.18 rg');
+    stream.push('40 760 515 50 re f');
+
+    // Header Text
+    stream.push('BT /F1 15 Tf 1 1 1 rg 55 788 Td (NEXUSRESOLVE - ESTATE MANAGEMENT DESK) Tj ET');
+    stream.push('BT /F2 8 Tf 0.8 0.75 0.9 rg 55 772 Td (OFFICIAL FACILITY & GRIEVANCE RECORD | RESIDENTIAL & CAMPUS HOUSING) Tj ET');
+
+    // Document Title Banner
+    stream.push('BT /F1 13 Tf 0.25 0.15 0.45 rg 50 725 Td (' + escapePdfText(docTitle) + ') Tj ET');
+    stream.push('0.48 0.23 0.93 RG 2 w 50 715 m 555 715 l S');
+
+    // Metadata Grid
+    stream.push('BT /F1 10 Tf 0.1 0.1 0.1 rg');
+    stream.push('50 690 Td (Complaint Tracking ID: #' + c.id + ') Tj');
+    stream.push('240 0 Td (Current Status: ' + escapePdfText(c.status) + ') Tj');
+    stream.push('-240 -18 Td (Category: ' + escapePdfText(formatCategory(c.category)) + ') Tj');
+    stream.push('240 0 Td (Priority / Severity: ' + escapePdfText(c.priority) + ') Tj');
+    stream.push('ET');
+
+    // Resident Details Box
+    stream.push('0.96 0.95 0.98 rg 45 615 510 45 re f');
+    stream.push('0.85 0.82 0.95 RG 1 w 45 615 510 45 re s');
+    stream.push('BT /F1 9 Tf 0.2 0.2 0.2 rg');
+    stream.push('55 645 Td (Resident Name: ' + escapePdfText(residentName) + ') Tj');
+    stream.push('210 0 Td (Room / Unit Number: ' + escapePdfText(roomUnit) + ') Tj');
+    stream.push('-210 -15 Td (Contact Email: ' + escapePdfText(email) + ') Tj');
+    stream.push('ET');
+
+    // Timeline Dates Section (Explicit Day, Month, Year, Time)
+    stream.push('BT /F1 10 Tf 0.25 0.15 0.45 rg 50 595 Td (LIFECYCLE TIMELINE & RECORDED DATES) Tj ET');
+    stream.push('0.8 0.8 0.8 RG 0.5 w 50 588 m 555 588 l S');
+    stream.push('BT /F2 9 Tf 0.15 0.15 0.15 rg');
+    stream.push('55 572 Td (Date of Complaint (Raised): ' + escapePdfText(dateRaised) + ') Tj');
+    stream.push('0 -15 Td (Last Updated Timestamp:     ' + escapePdfText(dateUpdated) + ') Tj');
+    stream.push('0 -15 Td (Problem Solved Date:         ' + escapePdfText(dateSolved) + ') Tj');
+    stream.push('0 -15 Td (Case Closed Date:            ' + escapePdfText(dateClosed) + ') Tj');
+    stream.push('ET');
+
+    // Grievance Details & Remarks
+    stream.push('BT /F1 10 Tf 0.25 0.15 0.45 rg 50 495 Td (GRIEVANCE PARTICULARS & ACTIONS TAKEN) Tj ET');
+    stream.push('0.8 0.8 0.8 RG 0.5 w 50 488 m 555 488 l S');
+
+    // Subject
+    stream.push('BT /F1 9.5 Tf 0.1 0.1 0.1 rg 55 470 Td (Issue Subject: ' + escapePdfText(c.title) + ') Tj ET');
+
+    // Description (multi-line)
+    const descLines = wrapPdfText(c.description || 'No description provided.', 80);
+    stream.push('BT /F2 8.5 Tf 0.2 0.2 0.2 rg 55 450 Td (Description: ' + escapePdfText(descLines[0] || '') + ') Tj ET');
+    let yOffset = 437;
+    for (let i = 1; i < Math.min(descLines.length, 4); i++) {
+        stream.push('BT /F2 8.5 Tf 0.2 0.2 0.2 rg 65 ' + yOffset + ' Td (' + escapePdfText(descLines[i]) + ') Tj ET');
+        yOffset -= 12;
+    }
+
+    // Admin Remarks
+    yOffset -= 10;
+    stream.push('BT /F1 9 Tf 0.25 0.15 0.45 rg 55 ' + yOffset + ' Td (Staff & Admin Notes / Resolution Action:) Tj ET');
+    yOffset -= 14;
+    const remarkLines = wrapPdfText(c.adminRemarks || 'No staff remarks logged yet.', 80);
+    for (let i = 0; i < Math.min(remarkLines.length, 3); i++) {
+        stream.push('BT /F2 8.5 Tf 0.2 0.2 0.2 rg 65 ' + yOffset + ' Td (' + escapePdfText(remarkLines[i]) + ') Tj ET');
+        yOffset -= 12;
+    }
+
+    // Verification Box
+    yOffset -= 25;
+    const boxColor = isCompleted ? '0.92 0.98 0.94 rg\n0.2 0.7 0.4 RG' : '0.95 0.96 0.99 rg\n0.4 0.3 0.8 RG';
+    stream.push(boxColor + ' 1.5 w 45 ' + (yOffset - 35) + ' 510 45 re B');
+    stream.push('BT /F1 10 Tf ' + (isCompleted ? '0.05 0.45 0.2' : '0.3 0.15 0.6') + ' rg 60 ' + (yOffset - 15) + ' Td (' + escapePdfText(statusLabel) + ') Tj ET');
+    stream.push('BT /F2 8 Tf 0.2 0.2 0.2 rg 60 ' + (yOffset - 28) + ' Td (Official document generated via NexusResolve Portal on ' + escapePdfText(formatDate(new Date().toISOString())) + ') Tj ET');
+
+    // Page footer
+    stream.push('BT /F2 8 Tf 0.5 0.5 0.5 rg 50 50 Td (NexusResolve Automated Document System | Page 1 of 1 | Official Digital Record) Tj ET');
+
+    const contentStr = stream.join('\n');
+    const enc = new TextEncoder();
+    const contentBytes = enc.encode(contentStr);
+
+    const header = '%PDF-1.4\n';
+    const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+    const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+    const obj3 = '3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /MediaBox [0 0 595.28 841.89] /Contents 6 0 R >>\nendobj\n';
+    const obj4 = '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n';
+    const obj5 = '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n';
+    const obj6Prefix = '6 0 obj\n<< /Length ' + contentBytes.length + ' >>\nstream\n';
+    const obj6Suffix = '\nendstream\nendobj\n';
+
+    const parts = [
+        enc.encode(header),
+        enc.encode(obj1),
+        enc.encode(obj2),
+        enc.encode(obj3),
+        enc.encode(obj4),
+        enc.encode(obj5),
+        enc.encode(obj6Prefix),
+        contentBytes,
+        enc.encode(obj6Suffix)
+    ];
+
+    let curr = parts[0].length;
+    const offsets = [];
+    offsets.push(curr); // obj1
+    curr += parts[1].length;
+    offsets.push(curr); // obj2
+    curr += parts[2].length;
+    offsets.push(curr); // obj3
+    curr += parts[3].length;
+    offsets.push(curr); // obj4
+    curr += parts[4].length;
+    offsets.push(curr); // obj5
+    curr += parts[5].length;
+    offsets.push(curr); // obj6
+    curr += parts[6].length + parts[7].length + parts[8].length;
+
+    let xrefStr = 'xref\n0 7\n0000000000 65535 f \n';
+    for (const off of offsets) {
+        xrefStr += String(off).padStart(10, '0') + ' 00000 n \n';
+    }
+    const trailerStr = 'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n' + curr + '\n%%EOF\n';
+
+    parts.push(enc.encode(xrefStr));
+    parts.push(enc.encode(trailerStr));
+
+    let totalLen = 0;
+    for (const p of parts) totalLen += p.length;
+    const result = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const p of parts) {
+        result.set(p, pos);
+        pos += p.length;
+    }
+    return result;
+}
+
+window.downloadComplaintPdfObject = function(complaint) {
+    if (!complaint) return;
+    try {
+        const pdfBytes = buildComplaintPdfBytes(complaint);
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const isCompleted = (complaint.status === 'RESOLVED' || complaint.status === 'CLOSED');
+        a.download = isCompleted
+            ? `NexusResolve-Work-Completion-Report-#${complaint.id}.pdf`
+            : `NexusResolve-Complaint-Slip-#${complaint.id}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 1500);
+        showToast('PDF Document generated & downloaded!');
+    } catch (err) {
+        console.error('PDF export error:', err);
+        showToast('Failed to generate PDF: ' + err.message, 'error');
+    }
+};
+
+window.downloadComplaintPdf = async function(complaintId) {
+    let complaint = allAdminComplaints.find(c => c.id === complaintId);
+    if (!complaint && userComplaintsCache) {
+        complaint = userComplaintsCache.find(c => c.id === complaintId);
+    }
+    if (!complaint) {
+        try {
+            const res = await fetch(`${API_BASE}/complaints/${complaintId}`);
+            if (res.ok) {
+                complaint = await res.json();
+            }
+        } catch (e) {
+            console.error('Error fetching complaint details:', e);
+        }
+    }
+    if (complaint) {
+        downloadComplaintPdfObject(complaint);
+    } else {
+        showToast('Complaint data could not be retrieved', 'error');
+    }
+};
+
+window.downloadModalComplaintPdf = function() {
+    if (currentModalComplaint) {
+        downloadComplaintPdfObject(currentModalComplaint);
+    } else {
+        showToast('No complaint currently open', 'error');
+    }
+};

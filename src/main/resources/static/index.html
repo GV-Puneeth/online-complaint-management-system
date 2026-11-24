@@ -529,6 +529,9 @@
                         <button type="button" id="quickCloseBtn" class="btn btn-secondary">
                             📁 Close Case (Archive)
                         </button>
+                        <button type="button" id="modalDownloadPdfBtn" class="btn btn-secondary btn-icon" title="Download Official PDF Report" onclick="downloadModalComplaintPdf()">
+                            📥 Download PDF
+                        </button>
                     </div>
                     <div class="action-buttons-right">
                         <button type="button" id="cancelModalBtn" class="btn btn-secondary">Cancel</button>
@@ -536,6 +539,41 @@
                     </div>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ================= REGISTRATION SUCCESS & PDF MODAL ================= -->
+    <div id="registrationSuccessModal" class="modal-overlay hidden">
+        <div class="modal-card modal-card-sm">
+            <div class="modal-header">
+                <div>
+                    <h3 class="text-success">🎉 Complaint Registered!</h3>
+                    <p class="modal-subtitle">Official maintenance ticket generated</p>
+                </div>
+                <button id="closeSuccessModalBtn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="success-ticket-summary">
+                    <div class="ticket-id-badge">
+                        <span>Ticket ID:</span>
+                        <strong id="successTicketId">#000</strong>
+                    </div>
+                    <h4 id="successTicketTitle" class="ticket-title">Issue Title</h4>
+                    <div class="ticket-date-meta">
+                        <span>📅 Registered on: <strong id="successTicketDate">—</strong></span>
+                    </div>
+                    <p class="ticket-notice">Your complaint has been submitted to estate managers. You can download your official PDF registration slip below.</p>
+                </div>
+                
+                <div class="success-modal-actions">
+                    <button type="button" id="successDownloadPdfBtn" class="btn btn-primary btn-block">
+                        📥 Download Complaint Registration Slip (PDF)
+                    </button>
+                    <button type="button" id="successViewHistoryBtn" class="btn btn-secondary btn-block" style="margin-top: 0.5rem;">
+                        View Grievance History
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 

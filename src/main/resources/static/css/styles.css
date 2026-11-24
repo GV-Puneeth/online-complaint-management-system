@@ -1583,3 +1583,90 @@ body {
     font-weight: 700;
     margin-top: 1px;
 }
+
+/* ================= PDF EXPORT & TIMELINE DOWNLOAD BUTTONS ================= */
+.timeline-cell-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.timeline-items-list {
+    flex: 1;
+}
+
+.btn-timeline-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    color: #6d28d9;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.32rem 0.55rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-timeline-pdf:hover {
+    background: #7c3aed;
+    color: #ffffff;
+    border-color: #6d28d9;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(124, 58, 237, 0.28);
+}
+
+.modal-card-sm {
+    max-width: 480px;
+}
+
+.success-ticket-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.15rem;
+    margin-bottom: 1.25rem;
+}
+
+.ticket-id-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--bp-primary);
+    padding: 0.2rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.ticket-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--bp-dark);
+    margin: 0.3rem 0 0.45rem 0;
+}
+
+.ticket-date-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+}
+
+.ticket-notice {
+    font-size: 0.82rem;
+    color: #475569;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.success-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
