@@ -139,7 +139,7 @@ A full-stack grievance and maintenance management platform designed for universi
    mvn clean test package
    ```
 
-4. **Launch the Application**:
+4. **Launch the Application in the local**:
    ```bash
    java -jar target/complaint-management-system-1.0.0.jar
    # or via Spring Boot plugin:
