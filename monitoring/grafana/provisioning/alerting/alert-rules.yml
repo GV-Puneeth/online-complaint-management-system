@@ -1,0 +1,163 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: nexusresolve-alerts
+    folder: NexusResolve
+    interval: 10s
+    rules:
+      - uid: nexusresolve-app-down
+        title: NexusResolve Application Down
+        condition: C
+        for: 10s
+        noDataState: Alerting
+        execErrState: Alerting
+        annotations:
+          summary: "NexusResolve backend is unreachable"
+          description: "Prometheus scrape target for NexusResolve returned up == 0 for more than 10 seconds."
+        labels:
+          severity: critical
+          service: nexusresolve
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: nexusresolve-prometheus
+            model:
+              expr: up{job="nexusresolve-app"}
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              refId: C
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 1
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+
+      - uid: nexusresolve-error-spike
+        title: High 4xx/5xx API Error Rate
+        condition: C
+        for: 10s
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "High API Error Rate on NexusResolve"
+          description: "HTTP 4xx/5xx error rate exceeded 0.5 req/s over the last minute."
+        labels:
+          severity: warning
+          service: nexusresolve
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: nexusresolve-prometheus
+            model:
+              expr: sum(rate(http_server_requests_seconds_count{outcome=~"CLIENT_ERROR|SERVER_ERROR"}[1m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              refId: C
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.5
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+
+      - uid: nexusresolve-traffic-spike
+        title: High Request Traffic Spike
+        condition: C
+        for: 10s
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "Traffic Spike on /api/complaints"
+          description: "Request rate on /api/complaints exceeded 2 requests/sec."
+        labels:
+          severity: info
+          service: nexusresolve
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: nexusresolve-prometheus
+            model:
+              expr: sum(rate(http_server_requests_seconds_count{uri="/api/complaints"}[1m]))
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              refId: C
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 2
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C

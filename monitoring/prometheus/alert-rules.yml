@@ -1,0 +1,29 @@
+groups:
+  - name: nexusresolve-alerts
+    rules:
+      - alert: NexusResolveAppDown
+        expr: up{job="nexusresolve-app"} == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "NexusResolve Application is DOWN"
+          description: "Prometheus cannot scrape http://localhost:8080/actuator/prometheus for more than 10 seconds."
+
+      - alert: HighClientOrServerErrorRate
+        expr: sum(rate(http_server_requests_seconds_count{outcome=~"CLIENT_ERROR|SERVER_ERROR"}[1m])) > 0.5
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated API Error Rate Detected"
+          description: "4xx/5xx error rate exceeded 0.5 requests/sec over the last minute."
+
+      - alert: HighComplaintTrafficSpike
+        expr: sum(rate(http_server_requests_seconds_count{uri="/api/complaints"}[1m])) > 2
+        for: 10s
+        labels:
+          severity: info
+        annotations:
+          summary: "Traffic Spike on /api/complaints"
+          description: "Request rate on /api/complaints exceeded 2 requests/sec."
