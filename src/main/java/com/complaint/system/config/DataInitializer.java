@@ -7,6 +7,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -25,7 +27,7 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         // Seed default Admin if not exists
-        User admin = userRepository.findByEmail("admin@campus.edu").orElseGet(() -> {
+        userRepository.findByEmail("admin@campus.edu").orElseGet(() -> {
             User newAdmin = new User();
             newAdmin.setFullName("Campus Admin & Estate Manager");
             newAdmin.setEmail("admin@campus.edu");
@@ -94,6 +96,7 @@ public class DataInitializer implements CommandLineRunner {
             c4.setCategory(ComplaintCategory.ELECTRICITY);
             c4.setPriority(ComplaintPriority.LOW);
             c4.setStatus(ComplaintStatus.RESOLVED);
+            c4.setResolvedAt(LocalDateTime.now().minusHours(3));
             c4.setAdminRemarks("Replaced old ballast and installed energy-efficient 20W LED fixture. Tested operational.");
             c4.setUser(resident2);
             complaintRepository.save(c4);
@@ -104,6 +107,8 @@ public class DataInitializer implements CommandLineRunner {
             c5.setCategory(ComplaintCategory.WATER_SUPPLY);
             c5.setPriority(ComplaintPriority.MEDIUM);
             c5.setStatus(ComplaintStatus.CLOSED);
+            c5.setResolvedAt(LocalDateTime.now().minusDays(1));
+            c5.setClosedAt(LocalDateTime.now().minusHours(12));
             c5.setAdminRemarks("Replaced faulty thermostatic mixing valve. Temperature verified stable at 45°C.\n[Case Closed]: Verified by resident and closed.");
             c5.setUser(student);
             complaintRepository.save(c5);

@@ -39,6 +39,7 @@ public class SecurityConfig {
                     "/js/**",
                     "/images/**",
                     "/favicon.ico",
+                    "/favicon.svg",
                     "/api/auth/**",
                     "/api/complaints/**",
                     "/h2-console/**",

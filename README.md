@@ -5,10 +5,10 @@ A full-stack grievance and maintenance management platform designed for universi
 ---
 
 ## Color Palette & Theme
-- **Soft Earthy Green** (`#ebf3e8`): Clean, calming background
-- **Vibrant Pistachio** (`#7aab55`): Action items, buttons, interactive accents
-- **Deep Forest Green** (`#426b23`): Headers, navigation, typography branding
-- **Crisp White** (`#ffffff`): Card surfaces with distinct priority & status badges
+- **Soft Lavender Tint** (`#f7f5fa`): Clean, modern light background
+- **Deep Black-Purple** (`#150d22` / `#221538`): High-contrast headers, sidebar branding, and typography
+- **Electric Violet** (`#7c3aed`): Action items, buttons, interactive accents, and icons
+- **Crisp White** (`#ffffff`): Card surfaces with distinct priority, status, and date-timeline badges
 
 ---
 
@@ -35,7 +35,8 @@ A full-stack grievance and maintenance management platform designed for universi
   - `status`: `OPEN` (default), `IN_PROGRESS`, `RESOLVED`, `CLOSED`
   - `adminRemarks`: Diagnostic updates and resolution remarks
   - `user`: ManyToOne association linking resident and room details
-  - `createdAt`, `updatedAt`: Timestamps
+  - `createdAt`, `updatedAt`, `resolvedAt`, `closedAt`: Lifecycle timestamps (Day, Month, Year, Time)
+- **PDF Reports**: Automated client-side PDF generation for resident registration slips and admin work completion certificates.
 
 ---
 
@@ -112,7 +113,10 @@ A full-stack grievance and maintenance management platform designed for universi
 | `GET` | `/api/complaints` | List all complaints (`?status=...&category=...`) | Admin |
 | `PATCH` | `/api/complaints/{id}/triage` | Update category, priority, status, or remarks | Admin |
 | `PATCH` | `/api/complaints/{id}/resolve` | Mark as `RESOLVED` with resolution notes | Admin |
+| `PATCH` | `/api/complaints/{id}/close` | Mark as `CLOSED` and archive case | Resident / Admin |
 | `GET` | `/api/complaints/stats` | Aggregated metrics for admin stat cards | Admin |
+| `GET` | `/actuator/health` | Application & database readiness probe | Public |
+| `GET` | `/actuator/prometheus` | Prometheus metrics scraping endpoint | Monitoring |
 
 ---
 

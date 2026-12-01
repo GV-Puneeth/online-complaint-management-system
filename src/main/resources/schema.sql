@@ -28,11 +28,9 @@ CREATE TABLE IF NOT EXISTS complaints (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     resolved_at TIMESTAMP NULL,
     closed_at TIMESTAMP NULL,
+    INDEX idx_complaint_status (status),
+    INDEX idx_complaint_category (category),
+    INDEX idx_complaint_user_id (user_id),
     CONSTRAINT fk_complaint_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
-
--- Indexes for performance
-CREATE INDEX IF NOT EXISTS idx_complaint_status ON complaints(status);
-CREATE INDEX IF NOT EXISTS idx_complaint_category ON complaints(category);
-CREATE INDEX IF NOT EXISTS idx_complaint_user_id ON complaints(user_id);
 

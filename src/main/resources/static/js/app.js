@@ -81,8 +81,6 @@ const triageComplaintId = document.getElementById('triageComplaintId');
 const modalTitle = document.getElementById('modalTitle');
 const modalComplaintTitle = document.getElementById('modalComplaintTitle');
 const modalComplaintDesc = document.getElementById('modalComplaintDesc');
-const modalResidentTag = document.getElementById('modalResidentTag');
-const modalDateTag = document.getElementById('modalDateTag');
 const triageCategory = document.getElementById('triageCategory');
 const triagePriority = document.getElementById('triagePriority');
 const triageStatus = document.getElementById('triageStatus');
@@ -105,6 +103,7 @@ let userComplaintsCache = [];
 document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     checkExistingSession();
+    updateLiveFilingDate();
 });
 
 function setupEventListeners() {
@@ -792,8 +791,6 @@ function updateLiveFilingDate() {
     }
 }
 setInterval(updateLiveFilingDate, 1000);
-document.addEventListener('DOMContentLoaded', updateLiveFilingDate);
-updateLiveFilingDate();
 
 function escapeHtml(str) {
     if (!str) return '';
@@ -817,7 +814,12 @@ function showToast(message, type = 'success') {
 // ================= PDF DOCUMENT GENERATION ENGINE =================
 function escapePdfText(text) {
     if (!text) return '';
-    return String(text).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    // Normalize whitespace/newlines and replace non-ASCII symbols for Type1 Helvetica compatibility
+    const sanitized = String(text)
+        .replace(/°/g, ' deg ')
+        .replace(/[\r\n]+/g, ' | ')
+        .replace(/[^\x20-\x7E]/g, ' ');
+    return sanitized.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 }
 
 function wrapPdfText(text, maxChars = 75) {

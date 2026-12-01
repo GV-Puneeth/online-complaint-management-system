@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#150d22"/>
+      <stop offset="55%" stop-color="#2d184a"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c4b5fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
+  <polygon points="32,10 52,20 52,42 32,54 12,42 12,20" fill="rgba(124, 58, 237, 0.22)" stroke="url(#shieldGrad)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M32 16V25M32 39V48M18 24L26 28.5M38 35.5L46 40M46 24L38 28.5M26 35.5L18 40" stroke="url(#shieldGrad)" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="6.5" fill="#38bdf8"/>
+  <circle cx="32" cy="32" r="2.8" fill="#ffffff"/>
+</svg>
