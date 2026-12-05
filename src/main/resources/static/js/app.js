@@ -22,6 +22,9 @@ const sideClosedBadge = document.getElementById('sideClosedBadge');
 const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
 const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
 const pageContextLabel = document.getElementById('pageContextLabel');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const themeToggleIcon = document.getElementById('themeToggleIcon');
+const themeToggleLabel = document.getElementById('themeToggleLabel');
 
 // Sidebar menu buttons (The ONLY navigation controls)
 const resMenuSubmit = document.getElementById('resMenuSubmit');
@@ -101,10 +104,42 @@ let userComplaintsCache = [];
 
 // Initialize on DOM load
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     setupEventListeners();
     checkExistingSession();
     updateLiveFilingDate();
 });
+
+function initTheme() {
+    let saved = 'light';
+    try {
+        saved = localStorage.getItem('complainthut_theme') || 'light';
+    } catch (e) {}
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+        localStorage.setItem('complainthut_theme', theme);
+    } catch (e) {}
+    if (themeToggleIcon && themeToggleLabel && themeToggleBtn) {
+        if (theme === 'dark') {
+            themeToggleIcon.textContent = '☀️';
+            themeToggleLabel.textContent = 'Light Mode';
+            themeToggleBtn.setAttribute('aria-pressed', 'true');
+        } else {
+            themeToggleIcon.textContent = '🌙';
+            themeToggleLabel.textContent = 'Dark Mode';
+            themeToggleBtn.setAttribute('aria-pressed', 'false');
+        }
+    }
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+}
 
 function setupEventListeners() {
     // Auth Tab switching
@@ -132,6 +167,9 @@ function setupEventListeners() {
 
     // Single Unified Logout Button (in Left Sidebar)
     if (sidebarLogoutBtn) sidebarLogoutBtn.addEventListener('click', handleLogout);
+
+    // Light / Dark Mode Toggle
+    if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
 
     // Sidebar Mobile Toggle
     if (sidebarToggleBtn) {
@@ -591,7 +629,7 @@ function renderAdminTable(list) {
                 <span class="table-title">${escapeHtml(c.title)}</span>
                 <span class="table-desc" title="${escapeHtml(c.description)}">${escapeHtml(c.description)}</span>
                 ${c.adminRemarks ? `
-                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? 'var(--bp-medium)' : 'var(--bp-dark)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? '#e8f5ec' : 'var(--bp-light)'}; padding: 2px 6px; border-radius: 4px;">
+                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? 'var(--bp-medium)' : 'var(--bp-dark)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? 'var(--bg-surface-hover)' : 'var(--bp-light)'}; padding: 2px 6px; border-radius: 4px;">
                         <em>${escapeHtml(c.adminRemarks)}</em>
                     </div>` : ''}
             </td>

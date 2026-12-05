@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ComplaintHut - Campus & Residential Facility Management</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('complainthut_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +129,12 @@
                             </div>
                             <h2 id="pageContextLabel">Facility & Grievance Desk</h2>
                         </div>
+                    </div>
+                    <div class="top-nav-right">
+                        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Switch Light / Dark Mode" aria-label="Toggle Light and Dark Mode">
+                            <span id="themeToggleIcon" class="theme-toggle-icon" aria-hidden="true">🌙</span>
+                            <span id="themeToggleLabel" class="theme-toggle-label">Dark Mode</span>
+                        </button>
                     </div>
                 </div>
             </header>
