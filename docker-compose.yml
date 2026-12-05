@@ -40,7 +40,7 @@ services:
 
   prometheus:
     image: prom/prometheus:latest
-    container_name: nexusresolve_prometheus
+    container_name: complainthut_prometheus
     restart: always
     depends_on:
       - backend-app
@@ -52,7 +52,7 @@ services:
 
   grafana:
     image: grafana/grafana:latest
-    container_name: nexusresolve_grafana
+    container_name: complainthut_grafana
     restart: always
     depends_on:
       - prometheus

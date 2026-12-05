@@ -1,4 +1,4 @@
-# Online Complaint Management System (NexusResolve)
+# Online Complaint Management System (ComplaintHut)
 
 A full-stack grievance and maintenance management platform designed for universities, colleges, student hostels, and gated residential apartment complexes. Built using **Java Spring Boot 3**, **Spring Data JPA**, **MySQL**, and a responsive modern frontend with **HTML5, CSS3, and JavaScript**.
 
@@ -161,7 +161,7 @@ Run the entire full-stack system (MySQL + Spring Boot App + Prometheus + Grafana
 ```bash
 docker compose up --build
 ```
-- **NexusResolve Web Portal**: [http://localhost:8080](http://localhost:8080)
+- **ComplaintHut Web Portal**: [http://localhost:8080](http://localhost:8080)
 - **Prometheus Metrics & Alerts**: [http://localhost:9090](http://localhost:9090)
 - **Grafana Dashboards & Alerting**: [http://localhost:3000](http://localhost:3000) (Login: `admin` / `admin`)
 
@@ -171,8 +171,8 @@ docker compose up --build
 
 Pre-configured monitoring rules are located in `monitoring/`:
 - `monitoring/prometheus/prometheus.yml` & `monitoring/prometheus/alert-rules.yml`: Scrapes `/actuator/prometheus` every `5s` and evaluates down/error/traffic rules.
-- `monitoring/grafana/provisioning/`: Auto-provisions the Prometheus datasource, the **NexusResolve - DevOps & API Monitoring** dashboard, and 3 Grafana alert rules:
-  1. **NexusResolve Application Down** (`up == 0` for `10s`)
+- `monitoring/grafana/provisioning/`: Auto-provisions the Prometheus datasource, the **ComplaintHut - DevOps & API Monitoring** dashboard, and 3 Grafana alert rules:
+  1. **ComplaintHut Application Down** (`up == 0` for `10s`)
   2. **High 4xx/5xx API Error Rate** (`> 0.5 req/s`)
   3. **High Request Traffic Spike** (`> 2 req/s` on `/api/complaints`)
 

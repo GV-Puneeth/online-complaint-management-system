@@ -1,5 +1,5 @@
 /**
- * NexusResolve - Complaint Management System Frontend Logic
+ * ComplaintHut - Complaint Management System Frontend Logic
  */
 
 const API_BASE = '/api';
@@ -863,7 +863,7 @@ function buildComplaintPdfBytes(c) {
     stream.push('40 760 515 50 re f');
 
     // Header Text
-    stream.push('BT /F1 15 Tf 1 1 1 rg 55 788 Td (NEXUSRESOLVE - ESTATE MANAGEMENT DESK) Tj ET');
+    stream.push('BT /F1 15 Tf 1 1 1 rg 55 788 Td (COMPLAINTHUT - ESTATE MANAGEMENT DESK) Tj ET');
     stream.push('BT /F2 8 Tf 0.82 0.96 0.87 rg 55 772 Td (OFFICIAL FACILITY & GRIEVANCE RECORD | RESIDENTIAL & CAMPUS HOUSING) Tj ET');
 
     // Document Title Banner
@@ -928,10 +928,10 @@ function buildComplaintPdfBytes(c) {
     const boxColor = isCompleted ? '0.91 0.98 0.94 rg\n0.09 0.64 0.29 RG' : '0.94 0.98 0.95 rg\n0.15 0.52 0.32 RG';
     stream.push(boxColor + ' 1.5 w 45 ' + (yOffset - 35) + ' 510 45 re B');
     stream.push('BT /F1 10 Tf ' + (isCompleted ? '0.05 0.45 0.2' : '0.08 0.35 0.18') + ' rg 60 ' + (yOffset - 15) + ' Td (' + escapePdfText(statusLabel) + ') Tj ET');
-    stream.push('BT /F2 8 Tf 0.2 0.2 0.2 rg 60 ' + (yOffset - 28) + ' Td (Official document generated via NexusResolve Portal on ' + escapePdfText(formatDate(new Date().toISOString())) + ') Tj ET');
+    stream.push('BT /F2 8 Tf 0.2 0.2 0.2 rg 60 ' + (yOffset - 28) + ' Td (Official document generated via ComplaintHut Portal on ' + escapePdfText(formatDate(new Date().toISOString())) + ') Tj ET');
 
     // Page footer
-    stream.push('BT /F2 8 Tf 0.5 0.5 0.5 rg 50 50 Td (NexusResolve Automated Document System | Page 1 of 1 | Official Digital Record) Tj ET');
+    stream.push('BT /F2 8 Tf 0.5 0.5 0.5 rg 50 50 Td (ComplaintHut Automated Document System | Page 1 of 1 | Official Digital Record) Tj ET');
 
     const contentStr = stream.join('\n');
     const enc = new TextEncoder();
@@ -1003,8 +1003,8 @@ window.downloadComplaintPdfObject = function(complaint) {
         a.href = url;
         const isCompleted = (complaint.status === 'RESOLVED' || complaint.status === 'CLOSED');
         a.download = isCompleted
-            ? `NexusResolve-Work-Completion-Report-#${complaint.id}.pdf`
-            : `NexusResolve-Complaint-Slip-#${complaint.id}.pdf`;
+            ? `ComplaintHut-Work-Completion-Report-#${complaint.id}.pdf`
+            : `ComplaintHut-Complaint-Slip-#${complaint.id}.pdf`;
         document.body.appendChild(a);
         a.click();
         setTimeout(() => {

@@ -3,7 +3,7 @@ apiVersion: 1
 datasources:
   - name: Prometheus
     type: prometheus
-    uid: nexusresolve-prometheus
+    uid: complainthut-prometheus
     access: proxy
     url: ${PROMETHEUS_URL}
     isDefault: true

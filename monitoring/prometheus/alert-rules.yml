@@ -1,13 +1,13 @@
 groups:
-  - name: nexusresolve-alerts
+  - name: complainthut-alerts
     rules:
-      - alert: NexusResolveAppDown
-        expr: up{job="nexusresolve-app"} == 0
+      - alert: ComplaintHutAppDown
+        expr: up{job="complainthut-app"} == 0
         for: 10s
         labels:
           severity: critical
         annotations:
-          summary: "NexusResolve Application is DOWN"
+          summary: "ComplaintHut Application is DOWN"
           description: "Prometheus cannot scrape http://localhost:8080/actuator/prometheus for more than 10 seconds."
 
       - alert: HighClientOrServerErrorRate

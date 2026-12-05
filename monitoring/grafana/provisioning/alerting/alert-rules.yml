@@ -2,30 +2,30 @@ apiVersion: 1
 
 groups:
   - orgId: 1
-    name: nexusresolve-alerts
-    folder: NexusResolve
+    name: complainthut-alerts
+    folder: ComplaintHut
     interval: 10s
     rules:
-      - uid: nexusresolve-app-down
-        title: NexusResolve Application Down
+      - uid: complainthut-app-down
+        title: ComplaintHut Application Down
         condition: C
         for: 10s
         noDataState: Alerting
         execErrState: Alerting
         annotations:
-          summary: "NexusResolve backend is unreachable"
-          description: "Prometheus scrape target for NexusResolve returned up == 0 for more than 10 seconds."
+          summary: "ComplaintHut backend is unreachable"
+          description: "Prometheus scrape target for ComplaintHut returned up == 0 for more than 10 seconds."
         labels:
           severity: critical
-          service: nexusresolve
+          service: complainthut
         data:
           - refId: A
             relativeTimeRange:
               from: 300
               to: 0
-            datasourceUid: nexusresolve-prometheus
+            datasourceUid: complainthut-prometheus
             model:
-              expr: up{job="nexusresolve-app"}
+              expr: up{job="complainthut-app"}
               instant: true
               refId: A
           - refId: B
@@ -58,24 +58,24 @@ groups:
                     params:
                       - C
 
-      - uid: nexusresolve-error-spike
+      - uid: complainthut-error-spike
         title: High 4xx/5xx API Error Rate
         condition: C
         for: 10s
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "High API Error Rate on NexusResolve"
+          summary: "High API Error Rate on ComplaintHut"
           description: "HTTP 4xx/5xx error rate exceeded 0.5 req/s over the last minute."
         labels:
           severity: warning
-          service: nexusresolve
+          service: complainthut
         data:
           - refId: A
             relativeTimeRange:
               from: 300
               to: 0
-            datasourceUid: nexusresolve-prometheus
+            datasourceUid: complainthut-prometheus
             model:
               expr: sum(rate(http_server_requests_seconds_count{outcome=~"CLIENT_ERROR|SERVER_ERROR"}[1m]))
               instant: true
@@ -110,7 +110,7 @@ groups:
                     params:
                       - C
 
-      - uid: nexusresolve-traffic-spike
+      - uid: complainthut-traffic-spike
         title: High Request Traffic Spike
         condition: C
         for: 10s
@@ -121,13 +121,13 @@ groups:
           description: "Request rate on /api/complaints exceeded 2 requests/sec."
         labels:
           severity: info
-          service: nexusresolve
+          service: complainthut
         data:
           - refId: A
             relativeTimeRange:
               from: 300
               to: 0
-            datasourceUid: nexusresolve-prometheus
+            datasourceUid: complainthut-prometheus
             model:
               expr: sum(rate(http_server_requests_seconds_count{uri="/api/complaints"}[1m]))
               instant: true

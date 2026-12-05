@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: 'NexusResolve Dashboards'
+  - name: 'ComplaintHut Dashboards'
     orgId: 1
-    folder: 'NexusResolve'
+    folder: 'ComplaintHut'
     type: file
     disableDeletion: false
     updateIntervalSeconds: 15
