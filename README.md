@@ -5,10 +5,10 @@ A full-stack grievance and maintenance management platform designed for universi
 ---
 
 ## Color Palette & Theme
-- **Soft Lavender Tint** (`#f7f5fa`): Clean, modern light background
-- **Deep Black-Purple** (`#150d22` / `#221538`): High-contrast headers, sidebar branding, and typography
-- **Electric Violet** (`#7c3aed`): Action items, buttons, interactive accents, and icons
-- **Crisp White** (`#ffffff`): Card surfaces with distinct priority, status, and date-timeline badges
+- **Soft Mint White** (`#f2f9f4`): Fresh, airy light green canvas background
+- **Pure Crisp White** (`#ffffff`): Clean card surfaces, sidebar, and tables with subtle mint borders (`#d1e9d8`)
+- **Emerald Green** (`#16a34a`): Primary action buttons, interactive accents, and icons
+- **Deep Forest Green** (`#143d27`): High-contrast headers, active sidebar navigation, and typography
 
 ---
 

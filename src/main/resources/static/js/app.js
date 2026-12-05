@@ -591,7 +591,7 @@ function renderAdminTable(list) {
                 <span class="table-title">${escapeHtml(c.title)}</span>
                 <span class="table-desc" title="${escapeHtml(c.description)}">${escapeHtml(c.description)}</span>
                 ${c.adminRemarks ? `
-                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? 'var(--bp-medium)' : 'var(--bp-dark)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? '#f3eef9' : 'var(--bp-light)'}; padding: 2px 6px; border-radius: 4px;">
+                    <div style="font-size: 0.72rem; color: ${c.status === 'CLOSED' ? 'var(--bp-medium)' : 'var(--bp-dark)'}; margin-top: 3px; background: ${c.status === 'CLOSED' ? '#e8f5ec' : 'var(--bp-light)'}; padding: 2px 6px; border-radius: 4px;">
                         <em>${escapeHtml(c.adminRemarks)}</em>
                     </div>` : ''}
             </td>
@@ -858,17 +858,17 @@ function buildComplaintPdfBytes(c) {
     const dateClosed = c.closedAt ? formatDate(c.closedAt) : 'Active Maintenance Case';
 
     const stream = [];
-    // Header Dark Purple Banner
-    stream.push('0.12 0.08 0.18 rg');
+    // Header Forest Green Banner
+    stream.push('0.08 0.24 0.15 rg');
     stream.push('40 760 515 50 re f');
 
     // Header Text
     stream.push('BT /F1 15 Tf 1 1 1 rg 55 788 Td (NEXUSRESOLVE - ESTATE MANAGEMENT DESK) Tj ET');
-    stream.push('BT /F2 8 Tf 0.8 0.75 0.9 rg 55 772 Td (OFFICIAL FACILITY & GRIEVANCE RECORD | RESIDENTIAL & CAMPUS HOUSING) Tj ET');
+    stream.push('BT /F2 8 Tf 0.82 0.96 0.87 rg 55 772 Td (OFFICIAL FACILITY & GRIEVANCE RECORD | RESIDENTIAL & CAMPUS HOUSING) Tj ET');
 
     // Document Title Banner
-    stream.push('BT /F1 13 Tf 0.25 0.15 0.45 rg 50 725 Td (' + escapePdfText(docTitle) + ') Tj ET');
-    stream.push('0.48 0.23 0.93 RG 2 w 50 715 m 555 715 l S');
+    stream.push('BT /F1 13 Tf 0.08 0.35 0.18 rg 50 725 Td (' + escapePdfText(docTitle) + ') Tj ET');
+    stream.push('0.09 0.64 0.29 RG 2 w 50 715 m 555 715 l S');
 
     // Metadata Grid
     stream.push('BT /F1 10 Tf 0.1 0.1 0.1 rg');
@@ -879,17 +879,17 @@ function buildComplaintPdfBytes(c) {
     stream.push('ET');
 
     // Resident Details Box
-    stream.push('0.96 0.95 0.98 rg 45 615 510 45 re f');
-    stream.push('0.85 0.82 0.95 RG 1 w 45 615 510 45 re s');
-    stream.push('BT /F1 9 Tf 0.2 0.2 0.2 rg');
+    stream.push('0.95 0.98 0.96 rg 45 615 510 45 re f');
+    stream.push('0.82 0.91 0.85 RG 1 w 45 615 510 45 re s');
+    stream.push('BT /F1 9 Tf 0.12 0.25 0.18 rg');
     stream.push('55 645 Td (Resident Name: ' + escapePdfText(residentName) + ') Tj');
     stream.push('210 0 Td (Room / Unit Number: ' + escapePdfText(roomUnit) + ') Tj');
     stream.push('-210 -15 Td (Contact Email: ' + escapePdfText(email) + ') Tj');
     stream.push('ET');
 
     // Timeline Dates Section (Explicit Day, Month, Year, Time)
-    stream.push('BT /F1 10 Tf 0.25 0.15 0.45 rg 50 595 Td (LIFECYCLE TIMELINE & RECORDED DATES) Tj ET');
-    stream.push('0.8 0.8 0.8 RG 0.5 w 50 588 m 555 588 l S');
+    stream.push('BT /F1 10 Tf 0.08 0.35 0.18 rg 50 595 Td (LIFECYCLE TIMELINE & RECORDED DATES) Tj ET');
+    stream.push('0.8 0.85 0.82 RG 0.5 w 50 588 m 555 588 l S');
     stream.push('BT /F2 9 Tf 0.15 0.15 0.15 rg');
     stream.push('55 572 Td (Date of Complaint (Raised): ' + escapePdfText(dateRaised) + ') Tj');
     stream.push('0 -15 Td (Last Updated Timestamp:     ' + escapePdfText(dateUpdated) + ') Tj');
@@ -898,8 +898,8 @@ function buildComplaintPdfBytes(c) {
     stream.push('ET');
 
     // Grievance Details & Remarks
-    stream.push('BT /F1 10 Tf 0.25 0.15 0.45 rg 50 495 Td (GRIEVANCE PARTICULARS & ACTIONS TAKEN) Tj ET');
-    stream.push('0.8 0.8 0.8 RG 0.5 w 50 488 m 555 488 l S');
+    stream.push('BT /F1 10 Tf 0.08 0.35 0.18 rg 50 495 Td (GRIEVANCE PARTICULARS & ACTIONS TAKEN) Tj ET');
+    stream.push('0.8 0.85 0.82 RG 0.5 w 50 488 m 555 488 l S');
 
     // Subject
     stream.push('BT /F1 9.5 Tf 0.1 0.1 0.1 rg 55 470 Td (Issue Subject: ' + escapePdfText(c.title) + ') Tj ET');
@@ -915,7 +915,7 @@ function buildComplaintPdfBytes(c) {
 
     // Admin Remarks
     yOffset -= 10;
-    stream.push('BT /F1 9 Tf 0.25 0.15 0.45 rg 55 ' + yOffset + ' Td (Staff & Admin Notes / Resolution Action:) Tj ET');
+    stream.push('BT /F1 9 Tf 0.08 0.35 0.18 rg 55 ' + yOffset + ' Td (Staff & Admin Notes / Resolution Action:) Tj ET');
     yOffset -= 14;
     const remarkLines = wrapPdfText(c.adminRemarks || 'No staff remarks logged yet.', 80);
     for (let i = 0; i < Math.min(remarkLines.length, 3); i++) {
@@ -925,9 +925,9 @@ function buildComplaintPdfBytes(c) {
 
     // Verification Box
     yOffset -= 25;
-    const boxColor = isCompleted ? '0.92 0.98 0.94 rg\n0.2 0.7 0.4 RG' : '0.95 0.96 0.99 rg\n0.4 0.3 0.8 RG';
+    const boxColor = isCompleted ? '0.91 0.98 0.94 rg\n0.09 0.64 0.29 RG' : '0.94 0.98 0.95 rg\n0.15 0.52 0.32 RG';
     stream.push(boxColor + ' 1.5 w 45 ' + (yOffset - 35) + ' 510 45 re B');
-    stream.push('BT /F1 10 Tf ' + (isCompleted ? '0.05 0.45 0.2' : '0.3 0.15 0.6') + ' rg 60 ' + (yOffset - 15) + ' Td (' + escapePdfText(statusLabel) + ') Tj ET');
+    stream.push('BT /F1 10 Tf ' + (isCompleted ? '0.05 0.45 0.2' : '0.08 0.35 0.18') + ' rg 60 ' + (yOffset - 15) + ' Td (' + escapePdfText(statusLabel) + ') Tj ET');
     stream.push('BT /F2 8 Tf 0.2 0.2 0.2 rg 60 ' + (yOffset - 28) + ' Td (Official document generated via NexusResolve Portal on ' + escapePdfText(formatDate(new Date().toISOString())) + ') Tj ET');
 
     // Page footer
