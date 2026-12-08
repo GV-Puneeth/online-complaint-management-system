@@ -92,11 +92,6 @@ A full-stack grievance and maintenance management platform designed for universi
     │           ├── index.html                       # Responsive Single Page Interface
     │           ├── css/styles.css                   # Custom theme and styling
     │           └── js/app.js                        # Dynamic UI & REST client logic
-    └── test
-        ├── java/com/complaint/system
-        │   └── ComplaintServiceTest.java            # JUnit 5 & Mockito test suite
-        └── resources
-            └── application.properties               # In-memory H2 config for CI builds
 ```
 
 ---

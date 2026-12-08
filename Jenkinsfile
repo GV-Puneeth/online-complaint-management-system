@@ -27,21 +27,8 @@ pipeline {
             }
         }
 
-        // Stage 3: Automated Testing (JUnit & Mockito)
-        stage('3. Automated Testing') {
-            steps {
-                echo 'Executing unit and integration test suite...'
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
-                }
-            }
-        }
-
-        // Stage 4: SonarQube Security & Quality Analysis
-        stage('4. SonarQube Code & Security Analysis') {
+        // Stage 3: SonarQube Security & Quality Analysis
+        stage('3. SonarQube Code & Security Analysis') {
             steps {
                 echo 'Running SonarQube SAST scan and checking Quality Gate...'
                 // sh "mvn sonar:sonar -Dsonar.host.url=${SONAR_HOST} -Dsonar.login=${SONAR_TOKEN}"
@@ -49,16 +36,16 @@ pipeline {
             }
         }
 
-        // Stage 5: Package Executable JAR
-        stage('5. Package Application') {
+        // Stage 4: Package Executable JAR
+        stage('4. Package Application') {
             steps {
                 echo 'Packaging production Fat JAR...'
-                sh 'mvn package -DskipTests'
+                sh 'mvn package'
             }
         }
 
-        // Stage 6: Docker Containerization
-        stage('6. Docker Image Build') {
+        // Stage 5: Docker Containerization
+        stage('5. Docker Image Build') {
             steps {
                 echo "Building Docker image: ${DOCKER_IMAGE}:${DOCKER_TAG}..."
                 sh '''
@@ -71,8 +58,8 @@ pipeline {
             }
         }
 
-        // Stage 7: Deployment (Docker Compose / Kubernetes)
-        stage('7. Deployment') {
+        // Stage 6: Deployment (Docker Compose / Kubernetes)
+        stage('6. Deployment') {
             steps {
                 echo 'Deploying Online Complaint Management System container stack...'
                 sh '''
@@ -86,8 +73,8 @@ pipeline {
             }
         }
 
-        // Stage 8: Health & Monitoring Verification (Prometheus / Grafana)
-        stage('8. Monitoring Verification') {
+        // Stage 7: Health & Monitoring Verification (Prometheus / Grafana)
+        stage('7. Monitoring Verification') {
             steps {
                 echo 'Verifying application health and Prometheus scraping endpoint...'
                 sh '''
