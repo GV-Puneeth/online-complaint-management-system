@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        PATH         = "/opt/homebrew/bin:/usr/local/bin:/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home/bin:${env.PATH}"
+        PATH         = "/Users/guntivenkatapuneeth/.docker/bin:/Applications/Docker.app/Contents/Resources/bin:/opt/homebrew/bin:/usr/local/bin:/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home/bin:${env.PATH}"
         JAVA_HOME    = '/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home'
         APP_NAME     = 'complaint-management-system'
         DOCKER_IMAGE = "gvpuneeth/${APP_NAME}"
