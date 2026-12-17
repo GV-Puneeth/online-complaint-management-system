@@ -46,7 +46,7 @@ A full-stack grievance and maintenance management platform designed for universi
 .
 ├── pom.xml                                    # Maven configuration & dependencies
 ├── Dockerfile                                 # Multi-stage container build
-├── docker-compose.yml                         # Local full-stack stack (MySQL + App)
+├── docker-compose.yml                         # 5-service stack (MySQL, App, Adminer, Prometheus, Grafana)
 ├── README.md                                  # Setup and usage guide
 ├── .gitignore                                 # Git ignore patterns
 └── src
